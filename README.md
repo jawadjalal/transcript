@@ -241,6 +241,17 @@ CI fails a pull request that grows past the budgets (size-limit, brotli, tree-sh
 - **Syntax colour is a small tokenizer**, not a grammar. It covers TS, TSX, JS, CSS, JSON and shell well enough for diffs. Pass pre-coloured code if you need more.
 - **Firefox and Safari** aren't in the end-to-end run; it is Chromium only.
 
+## Built with
+
+The component itself imports only React. These open-source projects build, test, ship and film it:
+
+- [React](https://github.com/facebook/react) (MIT): the one runtime dependency.
+- [tsup](https://github.com/egoist/tsup) (MIT) builds `dist/`; [TypeScript](https://github.com/microsoft/TypeScript) (Apache-2.0) types it.
+- [Vitest](https://github.com/vitest-dev/vitest) (MIT), [Testing Library](https://github.com/testing-library/react-testing-library) (MIT) and [jsdom](https://github.com/jsdom/jsdom) (MIT) run the unit tests; [Playwright](https://github.com/microsoft/playwright) (Apache-2.0) runs the end-to-end tests and records the film; [axe-core](https://github.com/dequelabs/axe-core) (MPL-2.0) checks accessibility.
+- [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT) builds and serves the registry; [Changesets](https://github.com/changesets/changesets) (MIT) versions it; [size-limit](https://github.com/ai/size-limit) (MIT) holds the size budget.
+- The [Vercel AI SDK](https://github.com/vercel/ai) (Apache-2.0) and [create-t3-app](https://github.com/t3-oss/create-t3-app) (MIT) run the example.
+- [FFmpeg](https://ffmpeg.org) (LGPL/GPL, via [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static)) encodes the film; [Instrument Sans](https://github.com/Instrument/instrument-sans) (OFL) is the type.
+
 ## License
 
 MIT
