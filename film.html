@@ -126,12 +126,12 @@ window.__film = async () => {
   await document.fonts.ready;
   add({ id: 'you', role: 'you', text: 'Add passkeys to sign-in. Keep passwords as a fallback, and don’t break the mobile app.' });
   await frame(); await frame();
-  go($('.ct-you-b'), { ax: 1, ay: .5, fx: .78, fy: .34, s: 2.3, ms: 10 });
+  await go($('.ct-you-b'), { ax: .5, ay: .5, fx: .5, fy: .4, s: 2.3, ms: 10 });
   await wait(500);
   add({ id: T, role: 'captain', state: 'thinking', since: Date.now(), blocks: [{ id: 'think', type: 'thinking', state: 'thinking', text: '', since: Date.now() }] });
   await frame(); await frame();
   /* A. the Captain arrives, big, and thinks */
-  go($('.ct-th'), { ax: 0, ay: .5, fx: .14, fy: .42, s: 2.9, ms: 1700 });
+  go($('.ct-th'), { ax: 0, ay: .5, fx: .16, fy: .44, s: 2.9, ms: 1900 });
   await stream('think', THINK.slice(0, 260), 34);
   blk(T, 'think', { state: 'done', ms: 4000 });
   turn(T, { state: 'planning', since: Date.now() });
