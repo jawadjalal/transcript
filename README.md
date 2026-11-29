@@ -9,9 +9,9 @@ A chat transcript for coding with a Captain: one agent you talk to, which plans 
 - tests, a timeline of what each agent did, a merge conflict that asks one question
 - small pieces of UI the Captain hands you: a choice, a cost, a diagram
 
-Live playground: https://captain-transcript.vercel.app
+Live playground: https://captain-transcript.vercel.app · Docs: https://captain-transcript.vercel.app/docs
 
-One file, React only. MIT. It sits above [composer](https://github.com/jawadjalal/composer) and beside the [Captain sidebar](https://github.com/jawadjalal/sidebar), and it shares their vocabulary: the same Captain mark, states, agent types and pixel marks.
+Typed React, no other dependency. MIT. It sits above [composer](https://github.com/jawadjalal/composer) and beside the [Captain sidebar](https://github.com/jawadjalal/sidebar), and it shares their vocabulary: the same Captain mark, states, agent types and pixel marks.
 
 ![The plan, approved, and the swarm it started](media/still-swarm.jpg)
 
@@ -59,48 +59,83 @@ Every block also has a copy action (it copies the block as plain text, so a diff
 - At the bottom, it follows new messages. Scroll up and it stays put; a "Jump to latest" chip counts what arrived.
 - A "1 needs you" chip appears when a block that is waiting on you is below the screen.
 
-## Try it
-
-```sh
-git clone https://github.com/jawadjalal/transcript
-cd transcript
-npx serve .
-```
-
-`index.html` is the playground. Pick the data (the live run, every block, one block in one state, 10,000 messages, empty), set the theme, column width and accent, then copy the code for React or plain HTML. The real composer sits under it. Everything in the playground is a scripted simulation. No model is called.
-
 ## Install
 
-From GitHub (it is not on npm):
+**shadcn** (the source lands in your components folder, so you own it):
+
+```sh
+npx shadcn@latest add https://captain-transcript.vercel.app/r/captain-transcript.json
+```
+
+Add `captain-transcript-fixtures.json` for the demo data and `captain-tokens.json` for the shared `--captain-*` stylesheet. The copied source passes `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax` and `checkJs`, the settings create-t3-app ships with.
+
+**From GitHub** (not on npm; the built `dist/` is committed):
 
 ```sh
 npm i github:jawadjalal/transcript
 ```
 
-```tsx
-import { CaptainTranscript } from 'captain-transcript';
+**No build step:** `dist/index.js` is one ES module whose only import is React. Map `react`, `react/jsx-runtime` and `react-dom/client` in an import map and load it from jsDelivr (the playground's HTML export writes this).
 
+Docs, with every part's props: https://captain-transcript.vercel.app/docs
+
+## Use it
+
+```tsx
+'use client';
+import { CaptainTranscript, type Message } from '@/components/captain-transcript';
+
+<div style={{ height: 600 }}>
+  <CaptainTranscript
+    messages={messages}            // or defaultMessages, plus ref.append / ref.update
+    onAction={e => captain.act(e)} // { block, type, action, value }: approve, answer, pick, accept, run, ship…
+  />
+</div>
+```
+
+Or arrange the parts yourself:
+
+```tsx
+<Transcript.Root messages={messages} onAction={onAction} theme="dark">
+  <Transcript.Viewport />
+  <Transcript.Float><Transcript.NeedsYou /><Transcript.JumpToLatest /></Transcript.Float>
+  <Transcript.Announcer />
+</Transcript.Root>
+```
+
+- `captain-transcript/headless`: the state with no markup: `useTranscriptList` (the virtual list), `useAnnouncements`, `toText`, `describe`, `highlight`.
+- `captain-transcript/ai-sdk`: `fromUIMessages(messages, { status })` draws `useChat` messages, with tool calls as blocks; `toolOutputFor(e, messages)` answers a waiting tool block through `addToolOutput`.
+- `blocks={{ 'x-deploy': Deploy }}` renders your own block kinds inside the same shell (header, copy, permalink, folding, keys).
+
+## With the Vercel AI SDK
+
+```tsx
+const { messages, status, addToolOutput } = useChat({ sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls });
 <CaptainTranscript
-  messages={messages}
-  theme="auto"
-  accent="#2E5BFF"
-  onAction={e => captain.act(e)}   // { block, type, action, value }: approve, answer, pick, accept, run, ship…
+  messages={fromUIMessages(messages, { status })}
+  onAction={e => { const out = toolOutputFor(e, messages); if (out) addToolOutput(out); }}
 />
 ```
 
-Give it a parent with a height; it scrolls inside. Types are in `captain-transcript.d.ts`. You can also load it with no build step from jsDelivr with an import map (the playground's HTML export writes this):
+A tool named after a block (`plan`, `swarm`, `diff`, `terminal`, `tests`, `choice`…) draws as that block, with its input as the block's data and its output merged over it. A tool with no `execute` waits for you; an `async *execute` streams progress, so a swarm's cells fill live. Any other tool draws as a call with its result. [`examples/t3`](examples/t3) is a full Captain chat on create-t3-app, with Morph or a scripted model.
 
-```html
-<script type="importmap">{"imports": {
-  "react": "https://esm.sh/react@18.3.1",
-  "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
-  "captain-transcript": "https://cdn.jsdelivr.net/gh/jawadjalal/transcript@main/captain-transcript.js"
-}}</script>
-```
+## Theming
+
+Every value is a `--captain-*` variable from the shared token set ([TOKENS.md](https://github.com/jawadjalal/composer/blob/main/TOKENS.md)), the same one composer and the sidebar read. Rules sit at zero specificity under `.ct`. Derived values (sink, blur, inner radii, accent tints) are declared again on the transcript's root, so `--captain-depth`, `--captain-glass`, `--captain-radius` and `--captain-accent` set on one transcript reshape that transcript. Dark follows `.dark` or `[data-theme]` on any ancestor, or the `theme` prop. For server rendering with no flash, `import 'captain-transcript/styles.css'` and pass `injectStyles={false}`.
+
+## Accessibility
+
+- The thread is an ARIA `feed` of `article`s with positions; PageDown and PageUp move between messages.
+- A visually hidden `role="log"` reads the Captain's state changes, blocks that start waiting on you (with the question and the answers), test results, and each reply once it has finished streaming. Never word by word.
+- Plan steps reorder with the arrow keys on their handle and say where they landed. The before and after is a `slider` with arrows, Home and End.
+- Right to left mirrors the layout (code, the timeline and previews stay left to right). Reduced motion stops every loop.
+- **axe: 0 violations** (WCAG 2.2 AA and best practice) in Playwright on the gallery in light and dark, every block waiting, working, reviewing and delegating, right to left, and a live run mid-swarm and at the end. Also in jsdom on three thread shapes.
+
+## Try it
+
+`index.html` is the playground: pick the data (the live run, every block, one block in one state, 10,000 messages, empty), set the theme, column width and accent, then copy the code for React or plain HTML. The real composer sits under it. Everything in the playground is a scripted simulation; no model is called.
 
 ## Data
-
-The transcript is controlled: you pass what happened, and it calls you back when someone acts.
 
 ```ts
 type Message =
@@ -115,7 +150,7 @@ type Message =
 { id: 'p', type: 'preview', url, before: '/before.png', after: <App /> }
 ```
 
-Agent types are `review`, `tests`, `build`, `research`, `security`, `docs`, `design` and `ship`, each with its own mark and colour, the same as in composer and the sidebar. Any other string gets a stable mark and colour from its name.
+Agent types are `review`, `tests`, `build`, `research`, `security`, `docs`, `design` and `ship`, each with its own mark and colour, the same as in composer and the sidebar. Any other string gets a stable mark, and reads `--captain-type-<name>` if you set it.
 
 Give a message a new object only when something in it changes. Rows are memoised by message, so a live swarm re-renders one row, not the thread.
 
@@ -138,7 +173,9 @@ sim.subscribe(setMessages); sim.start(); // pass onAction={e => sim.act(e)} to a
 |---|---|
 | 1 to 9 | Answer a waiting block: plan, swarm question, conflict, choice |
 | Enter | A waiting block's main action |
-| ← → | Move the before/after slider |
+| ← → Home End | Move the before/after slider |
+| ↑ ↓ on a step's handle | Reorder a plan |
+| PageDown, PageUp | Next or previous message |
 
 ## Performance, measured
 

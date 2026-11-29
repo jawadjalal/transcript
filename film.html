@@ -6,14 +6,14 @@
 <title>Captain transcript, the film</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react-dom/client":"https://esm.sh/react-dom@18.3.1/client"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..500&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react/jsx-runtime":"https://esm.sh/react@18.3.1/jsx-runtime","react-dom/client":"https://esm.sh/react-dom@18.3.1/client"}}</script>
 <style>
 /* 1920x1080. A camera moves over one app window on a flat ground, Rico style: big crops, never the whole UI small. */
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#E9E9E6}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .win{position:absolute;left:0;top:0;width:1180px;height:5200px;border-radius:24px;background:#FAFAF9;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 40px 120px -40px rgba(0,0,0,.3);overflow:hidden}
-.bar{height:56px;display:flex;align-items:center;gap:12px;padding:0 24px;box-shadow:inset 0 -.5px 0 rgba(0,0,0,.07);font:400 14px/20px Inter,sans-serif;color:#6F6F6D;letter-spacing:-.006em}
+.bar{height:56px;display:flex;align-items:center;gap:12px;padding:0 24px;box-shadow:inset 0 -.5px 0 rgba(0,0,0,.07);font:400 14px/20px 'Instrument Sans',sans-serif;color:#6F6F6D;letter-spacing:-.006em}
 .bar b{color:#171717;font-weight:550}
 #tx{position:absolute;left:0;right:0;top:56px;bottom:0}
 #cur{position:absolute;left:0;top:0;width:36px;height:36px;pointer-events:none;z-index:9;opacity:0;transition:opacity .3s;will-change:transform}
@@ -35,8 +35,8 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#E9E9E6
 <script type="module">
 import { createElement as h, useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { CaptainTranscript } from './captain-transcript.js';
-import { PLAN, ASK, DIFF, NOTE, TERM, TESTS, TIMELINE, CONFLICT, COST, THINK, INTRO, OUTRO, SignIn } from './fixtures.js';
+import { CaptainTranscript } from './dist/index.js';
+import { PLAN, ASK, DIFF, NOTE, TERM, TESTS, TIMELINE, CONFLICT, COST, THINK, INTRO, OUTRO, SignIn } from './dist/fixtures.js';
 
 /* ---------- the transcript, fed by this script ---------- */
 let msgs = [], steps = PLAN;

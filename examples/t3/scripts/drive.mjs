@@ -1,0 +1,34 @@
+// Drives a whole Captain chat in headless Chromium: send, wait for the plan, approve it, watch the swarm
+// and the tests, and read the final reply. Saves stills. Usage: node scripts/drive.mjs http://127.0.0.1:3000 out/
+import { chromium } from 'playwright';
+const [url = 'http://127.0.0.1:3000', out = 'out/'] = process.argv.slice(2);
+const t0 = Date.now(), at = () => ((Date.now() - t0) / 1000).toFixed(1) + 's';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2 });
+const errors = [];
+page.on('pageerror', e => errors.push(String(e)));
+page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+await page.goto(url);
+await page.locator('#ask').fill('Add passkeys to sign-in. Keep passwords as a fallback, and keep ?next working on iOS.');
+await page.keyboard.press('Enter');
+console.log(at(), 'sent');
+const approve = page.getByRole('button', { name: /^Approve and start/ });
+await approve.waitFor({ timeout: 90_000 });
+console.log(at(), 'plan waiting:', await page.locator('.ct-step').count(), 'steps');
+await page.waitForTimeout(900);
+await page.screenshot({ path: out + 'plan.png' });
+await approve.click();
+console.log(at(), 'approved');
+await page.locator('.ct-swarm .ct-cell.working').first().waitFor({ timeout: 90_000 });
+await page.waitForTimeout(1200);
+await page.screenshot({ path: out + 'swarm.png' });
+console.log(at(), 'swarm working:', await page.locator('.ct-cell').count(), 'agents');
+await page.locator('.ct-tests').first().waitFor({ timeout: 120_000 });
+await page.waitForFunction(() => { const t = document.querySelector('.ct-turn:last-of-type .ct-th .w'); return !t && !document.querySelector('[aria-busy=true]'); }, null, { timeout: 120_000 }).catch(() => {});
+await page.waitForTimeout(1500);
+const reply = await page.locator('.ct-prose').last().textContent();
+console.log(at(), 'done. last reply:', reply);
+await page.screenshot({ path: out + 'done.png' });
+console.log('blocks:', await page.locator('[data-block]').evaluateAll(n => n.map(e => e.className.match(/ct-(\w+)/g)[1] + ':' + e.getAttribute('data-state')).join(' ')));
+console.log('errors:', errors.length ? errors.slice(0, 5) : 'none');
+await browser.close();

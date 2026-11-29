@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "captain",
+  "homepage": "https://captain-transcript.vercel.app",
+  "items": [
+    {
+      "name": "captain-transcript",
+      "type": "registry:block",
+      "title": "Captain transcript",
+      "description": "The chat transcript for agent apps: plans you edit and approve, swarms filling live, diffs, a terminal, a before and after preview, tests, a timeline, conflicts, choices, cost and diagrams, each with seven states. Virtualised to 10,000 messages, an ARIA feed with a live log, a Vercel AI SDK adapter, styled with --captain-* tokens.",
+      "dependencies": [],
+      "files": [
+        { "path": "src/captain-transcript.ts", "type": "registry:component" },
+        { "path": "src/captain-transcript-parts.tsx", "type": "registry:component" },
+        { "path": "src/captain-transcript-blocks.tsx", "type": "registry:component" },
+        { "path": "src/captain-transcript-core.ts", "type": "registry:component" },
+        { "path": "src/captain-transcript-marks.ts", "type": "registry:component" },
+        { "path": "src/captain-transcript-types.ts", "type": "registry:component" },
+        { "path": "src/captain-transcript-styles.ts", "type": "registry:component" },
+        { "path": "src/captain-transcript-tokens.ts", "type": "registry:component" },
+        { "path": "src/captain-transcript-ai-sdk.ts", "type": "registry:component" }
+      ]
+    },
+    {
+      "name": "captain-transcript-fixtures",
+      "type": "registry:component",
+      "title": "Captain transcript demo data",
+      "description": "Every block in every state, a scripted Captain run you can watch, and a 10,000-message thread. No model calls.",
+      "registryDependencies": ["https://captain-transcript.vercel.app/r/captain-transcript.json"],
+      "files": [
+        { "path": "src/captain-transcript-fixtures.ts", "type": "registry:component" },
+        { "path": "src/captain-transcript-fixtures-data.ts", "type": "registry:component" }
+      ]
+    },
+    {
+      "name": "captain-tokens",
+      "type": "registry:style",
+      "title": "Captain tokens",
+      "description": "The shared --captain-* CSS variables (composer TOKENS.md). The transcript injects them when the page has none; install this to theme the composer, sidebar and transcript from one file.",
+      "files": [
+        { "path": "src/captain-tokens.css", "type": "registry:file", "target": "styles/captain-tokens.css" }
+      ]
+    }
+  ]
+}

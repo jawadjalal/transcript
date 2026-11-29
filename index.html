@@ -10,16 +10,16 @@
 <meta property="og:image" content="media/still-plan.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jawadjalal/composer@main/kit/composer-kit.css">
 <script src="https://cdn.jsdelivr.net/gh/jawadjalal/composer@main/kit/composer-kit.js" defer></script>
-<script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react-dom/client":"https://esm.sh/react-dom@18.3.1/client"}}</script>
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react/jsx-runtime":"https://esm.sh/react@18.3.1/jsx-runtime","react-dom/client":"https://esm.sh/react-dom@18.3.1/client"}}</script>
 <style>
 :root{--bg:#ECECEA;--win:#FAFAF9;--ink:#171717;--i2:#6F6F6D;--i3:#A2A2A0;--ln:rgba(0,0,0,.08);--wl:rgba(0,0,0,.045);--ws:inset 0 1px 2px rgba(0,0,0,.1),inset 0 0 0 .5px rgba(0,0,0,.07);--hv:rgba(0,0,0,.05);--inv:#fff;--sh:0 0 0 .5px rgba(0,0,0,.08),0 30px 80px -40px rgba(0,0,0,.35);--code:#F3F3F1}
 html[data-theme=dark]{--bg:#0C0C0D;--win:#141415;--ink:#EDEDEB;--i2:#9D9D9A;--i3:#62625F;--ln:rgba(255,255,255,.08);--wl:rgba(0,0,0,.35);--ws:inset 0 1px 2px rgba(0,0,0,.55),inset 0 0 0 .5px rgba(255,255,255,.06);--hv:rgba(255,255,255,.055);--inv:#111;--sh:0 0 0 .5px rgba(255,255,255,.07),0 30px 80px -30px rgba(0,0,0,.8);--code:#101011}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:400 14px/20px Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.006em;-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01','tnum'}
+body{font:400 14px/20px 'Instrument Sans',ui-sans-serif,system-ui,sans-serif;letter-spacing:-.006em;-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01','tnum'}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;outline:none}
 a{color:inherit;text-decoration:none}
 .page{max-width:1440px;margin:0 auto;padding:24px 32px 64px}
@@ -53,7 +53,7 @@ a{color:inherit;text-decoration:none}
 .out-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .out-h .cp{margin-left:auto;height:28px;padding:0 12px;border-radius:6px;background:var(--ink);color:var(--inv);font-size:12px;transition:transform .12s}
 .out-h .cp:active{transform:scale(.97)}
-pre.code{margin:0;max-height:300px;overflow:auto;padding:12px;border-radius:8px;background:var(--wl);box-shadow:var(--ws);font:12px/20px 'JetBrains Mono',ui-monospace,monospace;color:var(--i2);white-space:pre}
+pre.code{margin:0;max-height:300px;overflow:auto;padding:12px;border-radius:8px;background:var(--wl);box-shadow:var(--ws);font:12px/20px ui-monospace,ui-monospace,monospace;color:var(--i2);white-space:pre}
 .film{margin-top:24px;border-radius:16px;overflow:hidden;box-shadow:var(--sh);background:#000}
 .film video{display:block;width:100%;aspect-ratio:16/9}
 @media (max-width:1000px){.grid{grid-template-columns:1fr}.panel{position:static}.page{padding:16px}.win{height:760px}}

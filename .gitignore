@@ -3,3 +3,8 @@ node_modules
 .DS_Store
 .env*
 .box
+e2e-results.json
+test-results
+playwright-report
+examples/t3/.next
+.env*.local

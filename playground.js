@@ -1,8 +1,8 @@
 // The playground: presets, a block and state picker, themes, and a code export that builds.
 import { createElement as h, useState, useEffect, useMemo, useRef, Fragment } from 'react';
 import { createRoot } from 'react-dom/client';
-import { CaptainTranscript } from './captain-transcript.js';
-import { createSim, fixture, gallery, bigThread, BLOCK_TYPES, BLOCK_STATES } from './fixtures.js';
+import { CaptainTranscript } from './dist/index.js';
+import { createSim, fixture, gallery, bigThread, BLOCK_TYPES, BLOCK_STATES } from './dist/fixtures.js';
 
 const q = new URLSearchParams(location.search);
 const ACCENTS = ['#2E5BFF', '#171717', '#1E8A4C', '#C2410C', '#6B4BD6'];
@@ -23,7 +23,8 @@ function useFps() {
 }
 
 function exportCode(o, kind) {
-  const props = `theme="${o.theme}" accent="${o.accent}" width={${o.width}}`;
+  const th = o.theme === 'auto' ? 'system' : o.theme;
+  const props = `theme="${th}" accent="${o.accent}" width={${o.width}}`;
   if (kind === 'react') {
     if (o.preset === 'live') return `import { useEffect, useMemo, useState } from 'react';
 import { CaptainTranscript, type Message } from 'captain-transcript';
@@ -64,12 +65,13 @@ export default function App() {
 <html>
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..500&display=swap" rel="stylesheet">
 <script type="importmap">{"imports": {
   "react": "https://esm.sh/react@18.3.1",
+  "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
   "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
-  "captain-transcript": "https://cdn.jsdelivr.net/gh/jawadjalal/transcript@main/captain-transcript.js",
-  "captain-transcript/fixtures": "https://cdn.jsdelivr.net/gh/jawadjalal/transcript@main/fixtures.js"
+  "captain-transcript": "https://cdn.jsdelivr.net/gh/jawadjalal/transcript@main/dist/index.js",
+  "captain-transcript/fixtures": "https://cdn.jsdelivr.net/gh/jawadjalal/transcript@main/dist/fixtures.js"
 }}</script>
 </head>
 <body style="margin:0;height:100vh">
@@ -80,11 +82,11 @@ import { createRoot } from 'react-dom/client';
 import { CaptainTranscript } from 'captain-transcript';
 import { ${data ? data.split('(')[0] : 'createSim'} } from 'captain-transcript/fixtures';
 ${data ? `const messages = ${data};
-createRoot(document.getElementById('root')).render(h(CaptainTranscript, { messages, theme: '${o.theme}', accent: '${o.accent}', width: ${o.width} }));` : `const sim = createSim();
+createRoot(document.getElementById('root')).render(h(CaptainTranscript, { messages, theme: '${o.theme === 'auto' ? 'system' : o.theme}', accent: '${o.accent}', width: ${o.width} }));` : `const sim = createSim();
 function App() {
   const [messages, set] = useState([]);
   useEffect(() => { const off = sim.subscribe(set); sim.start(); return () => { off(); sim.stop(); }; }, []);
-  return h(CaptainTranscript, { messages, theme: '${o.theme}', accent: '${o.accent}', width: ${o.width}, onAction: e => sim.act(e) });
+  return h(CaptainTranscript, { messages, theme: '${o.theme === 'auto' ? 'system' : o.theme}', accent: '${o.accent}', width: ${o.width}, onAction: e => sim.act(e) });
 }
 createRoot(document.getElementById('root')).render(h(App));`}
 </script>
@@ -143,7 +145,7 @@ function App() {
     h('div', { className: 'grid' },
       h('div', null,
         h('div', { className: 'win' },
-          h('div', { id: 'tx' }, h(CaptainTranscript, { ref: tx, messages: msgs, theme, accent, width, onAction })),
+          h('div', { id: 'tx' }, h(CaptainTranscript, { ref: tx, messages: msgs, theme: theme === 'auto' ? 'system' : theme, accent, width, onAction })),
           h('div', { className: 'dock' }, h('div', { id: 'composer' }))),
         h('div', { className: 'stats' },
           h('span', null, h('b', null, msgs.length.toLocaleString('en')), ' messages'),

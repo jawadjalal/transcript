@@ -1,21 +1,22 @@
-/*! captain-transcript fixtures · MIT
-   Every block in every state, a scripted Captain you can watch, and a 10,000-message thread.
-   Nothing here calls a model: it is seeded demo data. */
 import { createElement as h } from 'react';
+
+// Loose on purpose: this is demo data, shaped by the typed wrapper in captain-transcript-fixtures.ts.
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type A = any;
 
 /* ---------- the running app, drawn in HTML so it is sharp at any size ---------- */
 const FP = ['..####..', '.#....#.', '#..##..#', '#.#..#.#', '#.#..#.#', '#.#.##.#', '..#.#..#', '.#..#.#.'];
-const finger = (c, s) => h('svg', { viewBox: '0 0 8 8', width: s, height: s, shapeRendering: 'crispEdges', style: { flex: 'none' } }, FP.map((r, y) => [...r].map((ch, x) => ch === '#' ? h('rect', { key: x + '-' + y, x, y, width: 1, height: 1, fill: c }) : null)));
-const field = (label, value, opts = {}) => h('div', { style: { display: 'flex', flexDirection: 'column', gap: '.8cqw' } },
+const finger = (c: string, s: string) => h('svg', { viewBox: '0 0 8 8', width: s, height: s, shapeRendering: 'crispEdges', style: { flex: 'none' } }, FP.map((r, y) => [...r].map((ch, x) => ch === '#' ? h('rect', { key: x + '-' + y, x, y, width: 1, height: 1, fill: c }) : null)));
+const field = (label: string, value: string, opts: A = {}) => h('div', { style: { display: 'flex', flexDirection: 'column', gap: '.8cqw' } },
   h('span', { style: { fontSize: '1.3cqw', color: opts.dim || '#6F6F6D' } }, label),
   h('div', { style: { height: '4.4cqw', borderRadius: opts.r || '.5cqw', border: '1px solid ' + (opts.line || '#D4D4D0'), padding: '0 1.4cqw', display: 'flex', alignItems: 'center', fontSize: '1.4cqw', color: '#171717', background: opts.bg || '#fff' } }, value));
-export function SignIn({ after }) {
+export function SignIn({ after }: { after?: boolean }) {
   const base = { position: 'absolute', inset: 0, display: 'grid', gridTemplateColumns: '42% 58%', fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif', letterSpacing: '-.01em', background: '#fff' };
   if (!after) return h('div', { style: base },
     h('div', { style: { background: '#E7E7E4', padding: '4cqw', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' } },
       h('span', { style: { fontSize: '1.8cqw', fontWeight: 600, color: '#5C5C5A' } }, 'Northwind'),
       h('div', { style: { display: 'flex', flexDirection: 'column', gap: '1cqw' } }, [80, 64, 72].map((w, i) => h('i', { key: i, style: { display: 'block', width: w + '%', height: '1cqw', borderRadius: '.3cqw', background: '#D2D2CF' } })))),
-    h('div', { style: { padding: '5cqw 6cqw', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '2cqw' } },
+    h('div', { style: { background: '#fff', padding: '5cqw 6cqw', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '2cqw' } },
       h('span', { style: { fontSize: '2.4cqw', fontWeight: 600, color: '#2B2B2A' } }, 'Sign in'),
       field('Email', 'ada@northwind.dev', { r: '.3cqw' }),
       field('Password', '••••••••••••', { r: '.3cqw' }),
@@ -28,10 +29,10 @@ export function SignIn({ after }) {
         finger('#7FD4A6', '5cqw'),
         h('span', { style: { fontSize: '3.4cqw', lineHeight: 1.1, fontWeight: 600, letterSpacing: '-.03em' } }, 'Welcome back.'),
         h('span', { style: { fontSize: '1.4cqw', color: 'rgba(255,255,255,.62)' } }, 'Your key is on this device.'))),
-    h('div', { style: { padding: '5cqw 6cqw', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '2cqw' } },
+    h('div', { style: { background: '#fff', padding: '5cqw 6cqw', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '2cqw' } },
       h('span', { style: { fontSize: '2.4cqw', fontWeight: 600, color: '#171717' } }, 'Sign in'),
       h('div', { style: { height: '5cqw', borderRadius: '.8cqw', background: '#171717', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1.2cqw', fontSize: '1.5cqw', fontWeight: 500 } }, finger('#fff', '2cqw'), 'Continue with a passkey'),
-      h('div', { style: { display: 'flex', alignItems: 'center', gap: '1.2cqw', color: '#A2A2A0', fontSize: '1.2cqw' } }, h('i', { style: { flex: 1, height: 1, background: '#E6E6E3' } }), 'or', h('i', { style: { flex: 1, height: 1, background: '#E6E6E3' } })),
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: '1.2cqw', color: '#6F6F6D', fontSize: '1.2cqw' } }, h('i', { style: { flex: 1, height: 1, background: '#E6E6E3' } }), 'or', h('i', { style: { flex: 1, height: 1, background: '#E6E6E3' } })),
       field('Email', 'ada@northwind.dev', { r: '.8cqw', bg: '#F6F6F5', line: 'transparent' }),
       h('span', { style: { fontSize: '1.3cqw', color: '#6F6F6D' } }, 'Use your password instead')));
 }
@@ -54,7 +55,7 @@ const STEPS = {
   review: ['Reading the diff', 'Checking error paths'],
 };
 export function lanes(state = 'queued') {
-  return PLAN.map(s => ({ id: 'l-' + s.id, title: s.title, agents: Array.from({ length: s.agents }, (_, i) => ({ id: `${s.type}-${String(i + 1).padStart(2, '0')}`, type: s.type, state, step: STEPS[s.type][i % STEPS[s.type].length], ms: 0 })) }));
+  return PLAN.map(s => ({ id: 'l-' + s.id, title: s.title, agents: Array.from({ length: s.agents }, (_, i) => ({ id: `${s.type}-${String(i + 1).padStart(2, '0')}`, type: s.type, state, step: (STEPS as A)[s.type][i % (STEPS as A)[s.type].length], ms: 0 })) }));
 }
 export const ASK = { from: { id: 'tests-02', type: 'tests' }, text: 'The iOS deep link drops ?next after a passkey sign-in. Fix it here, or file it?', options: ['Fix it here', 'File it for later'] };
 
@@ -150,7 +151,7 @@ export const TERM = { cmd: 'pnpm vitest run tests/auth --reporter=dot', lines: [
   '      Tests  140 passed | 3 skipped (143)',
   '   Duration  6.41s',
 ] };
-const CASES = (n, fail = []) => Array.from({ length: n }, (_, i) => fail.includes(i) ? 'f' : i > n - 4 ? 's' : 'p').join('');
+const CASES = (n: number, fail: number[] = []) => Array.from({ length: n }, (_, i) => fail.includes(i) ? 'f' : i > n - 4 ? 's' : 'p').join('');
 export const TESTS = { passed: 140, failed: 0, skipped: 3, ms: 6410, cases: CASES(143) };
 export const TESTS_FAIL = { passed: 139, failed: 1, skipped: 3, ms: 6880, cases: CASES(143, [97]), failures: [{ name: 'keeps ?next after a passkey sign-in on iOS', at: 'deeplink.test.ts:41', message: "expected '/billing', received '/sign-in?next=%2Fbilling'" }] };
 
@@ -205,17 +206,17 @@ const BASE = {
   diagram: () => ({ title: 'How sign-in works now', ...DIAGRAM }),
 };
 const SWARM_BY = { delegating: 'queued', working: 'working', reviewing: 'done', done: 'done', thinking: 'queued', planning: 'queued', waiting: 'working' };
-export function block(type, state = 'done', id = 'fx-' + type) {
-  const b = { id, type, ...BASE[type](), state };
+export function block(type: string, state = 'done', id = 'fx-' + type) {
+  const b: A = { id, type, ...(BASE as A)[type](), state };
   const now = Date.now();
   if (state !== 'done' && state !== 'waiting') b.since = now - 4000;
   if (type === 'thinking' && state !== 'done') b.text = THINK.slice(0, 180);
   if (type === 'text' && state !== 'done') b.streaming = state !== 'waiting';
   if (type === 'swarm') {
-    b.lanes = lanes(SWARM_BY[state]);
-    if (state === 'working') b.lanes.forEach((l, i) => l.agents.forEach((a, j) => { a.state = (i + j) % 3 === 0 ? 'done' : 'working'; a.ms = (i * 7 + j * 11) * 1000; }));
-    if (state === 'waiting') { b.lanes[4].agents[1].state = 'needs'; b.ask = ASK; b.lanes[0].agents.forEach(a => { a.state = 'done'; }); }
-    if (state === 'reviewing') b.lanes[5].agents.forEach(a => { a.state = 'working'; });
+    b.lanes = lanes((SWARM_BY as A)[state]);
+    if (state === 'working') b.lanes.forEach((l: A, i: number) => l.agents.forEach((a: A, j: number) => { a.state = (i + j) % 3 === 0 ? 'done' : 'working'; a.ms = (i * 7 + j * 11) * 1000; }));
+    if (state === 'waiting') { b.lanes[4].agents[1].state = 'needs'; b.ask = ASK; b.lanes[0].agents.forEach((a: A) => { a.state = 'done'; }); }
+    if (state === 'reviewing') b.lanes[5].agents.forEach((a: A) => { a.state = 'working'; });
   }
   if (type === 'tests') {
     if (state === 'waiting') Object.assign(b, TESTS_FAIL);
@@ -235,10 +236,10 @@ export function block(type, state = 'done', id = 'fx-' + type) {
 export const BLOCK_TYPES = ['text', 'thinking', 'plan', 'swarm', 'diff', 'files', 'terminal', 'preview', 'tests', 'timeline', 'conflict', 'choice', 'cost', 'diagram'];
 export const BLOCK_STATES = ['thinking', 'planning', 'delegating', 'working', 'waiting', 'reviewing', 'done'];
 const ASKS = { text: 'Add passkeys to sign-in.', thinking: 'Add passkeys to sign-in.', plan: 'Plan passkeys for sign-in first.', swarm: 'Go.', diff: 'Show me the code.', files: 'What changed?', terminal: 'Run the auth tests.', preview: 'What does it look like?', tests: 'Did the tests pass?', timeline: 'Who did what?', conflict: 'Merge it.', choice: 'Ship it.', cost: 'What did that cost?', diagram: 'How does sign-in work now?' };
-export function fixture(type, state = 'done') {
+export function fixture(type: string, state = 'done') {
   const live = state !== 'done';
   return [
-    { id: 'fx-you', role: 'you', text: ASKS[type] || 'Go.' },
+    { id: 'fx-you', role: 'you', text: (ASKS as A)[type] || 'Go.' },
     { id: 'fx-cap', role: 'captain', state: live ? state : 'done', since: Date.now() - 4000, ms: live ? null : 12000, blocks: [block(type, state)] },
   ];
 }
@@ -252,16 +253,17 @@ export function gallery() {
 
 /* ---------- a scripted Captain: the whole passkeys run, about 40 seconds, deterministic ---------- */
 export function createSim({ auto = true, speed = 1, seed = 7 } = {}) {
-  let msgs = [], subs = new Set(), timers = new Set(), gates = new Map(), stopped = false, queued = false;
+  let msgs: A[] = [], stopped = false, queued = false;
+  const subs = new Set<(m: A[]) => void>(), timers = new Set<ReturnType<typeof setTimeout>>(), gates = new Map<string, (v: unknown) => void>();
   const r = (() => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const emit = () => { if (queued) return; queued = true; Promise.resolve().then(() => { queued = false; subs.forEach(f => f(msgs)); }); };
-  const sleep = ms => new Promise(res => { const t = setTimeout(() => { timers.delete(t); res(); }, ms / speed); timers.add(t); });
-  const add = m => { msgs = [...msgs, m]; emit(); };
-  const turn = (id, patch) => { msgs = msgs.map(m => m.id === id ? { ...m, ...(typeof patch === 'function' ? patch(m) : patch) } : m); emit(); };
-  const put = (tid, b) => turn(tid, m => ({ blocks: [...m.blocks, b] }));
-  const blk = (tid, bid, patch) => turn(tid, m => ({ blocks: m.blocks.map(b => b.id === bid ? { ...b, ...(typeof patch === 'function' ? patch(b) : patch) } : b) }));
-  const gate = (name, ms) => new Promise(res => { gates.set(name, res); if (auto) { const t = setTimeout(() => { timers.delete(t); if (gates.has(name)) { gates.delete(name); res('auto'); } }, ms / speed); timers.add(t); } });
-  const stream = async (tid, bid, text, every = 34) => { const w = text.split(/(?<=\s)/); let s = ''; for (let i = 0; i < w.length; i++) { s += w[i]; if (i % 2 === 1 || i === w.length - 1) { blk(tid, bid, { text: s }); await sleep(every * 2); } } };
+  const sleep = (ms: number) => new Promise<void>(res => { const t = setTimeout(() => { timers.delete(t); res(); }, ms / speed); timers.add(t); });
+  const add = (m: A) => { msgs = [...msgs, m]; emit(); };
+  const turn = (id: string, patch: A) => { msgs = msgs.map((m: A) => m.id === id ? { ...m, ...(typeof patch === 'function' ? patch(m) : patch) } : m); emit(); };
+  const put = (tid: string, b: A) => turn(tid, (m: A) => ({ blocks: [...m.blocks, b] }));
+  const blk = (tid: string, bid: string, patch: A) => turn(tid, (m: A) => ({ blocks: m.blocks.map((b: A) => b.id === bid ? { ...b, ...(typeof patch === 'function' ? patch(b) : patch) } : b) }));
+  const gate = (name: string, ms: number) => new Promise<unknown>(res => { gates.set(name, res); if (auto) { const t = setTimeout(() => { timers.delete(t); if (gates.has(name)) { gates.delete(name); res('auto'); } }, ms / speed); timers.add(t); } });
+  const stream = async (tid: string, bid: string, text: string, every = 34) => { const w = text.split(/(?<=\s)/); let s = ''; for (let i = 0; i < w.length; i++) { s += w[i]; if (i % 2 === 1 || i === w.length - 1) { blk(tid, bid, { text: s }); await sleep(every * 2); } } };
 
   async function run() {
     const T = 'cap-1', t0 = Date.now();
@@ -283,31 +285,31 @@ export function createSim({ auto = true, speed = 1, seed = 7 } = {}) {
     put(T, { id: 'swarm', type: 'swarm', state: 'delegating', title: 'Passkeys', lanes: lanes('queued'), since: Date.now() });
     await sleep(1300);
     blk(T, 'swarm', { state: 'working' }); turn(T, { state: 'working', since: Date.now() });
-    const tick = async (n, rule) => {
+    const tick = async (n: number, rule: (a: A, l: A) => A) => {
       for (let k = 0; k < n; k++) {
-        blk(T, 'swarm', b => ({ lanes: b.lanes.map(l => ({ ...l, agents: l.agents.map(a => rule(a, l) || a) })) }));
+        blk(T, 'swarm', (b: A) => ({ lanes: b.lanes.map((l: A) => ({ ...l, agents: l.agents.map((a: A) => rule(a, l) || a) })) }));
         await sleep(240);
       }
     };
-    const advance = (p, pd, hold) => (a, l) => {
+    const advance = (p: number, pd: number, hold?: (a: A) => boolean) => (a: A) => {
       if (hold && hold(a)) return null;
       if (a.state === 'queued' && r() < p) return { ...a, state: 'working' };
       if (a.state === 'working') return r() < pd ? { ...a, state: 'done' } : { ...a, ms: a.ms + 240 };
       if (a.state === 'failed' && r() < .4) return { ...a, state: 'working', step: 'Retrying' };
       return null;
     };
-    await tick(6, advance(.45, .03, a => a.id === 'review-01' || a.id === 'review-02'));
-    blk(T, 'swarm', b => ({ lanes: b.lanes.map(l => ({ ...l, agents: l.agents.map(a => a.id === 'tests-02' ? { ...a, state: 'needs' } : a.id === 'tests-03' ? { ...a, state: 'failed' } : a) })), ask: ASK, state: 'waiting' }));
+    await tick(6, advance(.45, .03, (a: A) => a.id === 'review-01' || a.id === 'review-02'));
+    blk(T, 'swarm', (b: A) => ({ lanes: b.lanes.map((l: A) => ({ ...l, agents: l.agents.map((a: A) => a.id === 'tests-02' ? { ...a, state: 'needs' } : a.id === 'tests-03' ? { ...a, state: 'failed' } : a) })), ask: ASK, state: 'waiting' }));
     turn(T, { state: 'waiting' });
     await gate('ask', 2400);
-    blk(T, 'swarm', b => ({ state: 'working', ask: null, lanes: b.lanes.map(l => ({ ...l, agents: l.agents.map(a => a.state === 'needs' ? { ...a, state: 'working', step: 'Fixing ?next on iOS' } : a) })) }));
+    blk(T, 'swarm', (b: A) => ({ state: 'working', ask: null, lanes: b.lanes.map((l: A) => ({ ...l, agents: l.agents.map((a: A) => a.state === 'needs' ? { ...a, state: 'working', step: 'Fixing ?next on iOS' } : a) })) }));
     turn(T, { state: 'working' });
     put(T, { id: 'diff', type: 'diff', state: 'working', files: DIFF, note: NOTE, by: { id: 'build-01', type: 'build' }, since: Date.now() });
-    await tick(8, advance(.6, .14, a => a.type === 'review'));
+    await tick(8, advance(.6, .14, (a: A) => a.type === 'review'));
     blk(T, 'diff', { state: 'reviewing', by: { id: 'review-01', type: 'review' } });
     turn(T, { state: 'reviewing', since: Date.now() });
     await tick(8, advance(1, .22));
-    blk(T, 'swarm', b => ({ state: 'done', lanes: b.lanes.map(l => ({ ...l, agents: l.agents.map(a => ({ ...a, state: 'done' })) })) }));
+    blk(T, 'swarm', (b: A) => ({ state: 'done', lanes: b.lanes.map((l: A) => ({ ...l, agents: l.agents.map((a: A) => ({ ...a, state: 'done' })) })) }));
     blk(T, 'diff', { state: 'done', by: null });
     put(T, { id: 'term', type: 'terminal', state: 'working', cmd: TERM.cmd, lines: [], since: Date.now() });
     put(T, { id: 'tests', type: 'tests', state: 'working', cases: 'r'.repeat(143), passed: 0, skipped: 0 });
@@ -337,13 +339,13 @@ export function createSim({ auto = true, speed = 1, seed = 7 } = {}) {
   }
   return {
     get messages() { return msgs; },
-    subscribe(f) { subs.add(f); f(msgs); return () => subs.delete(f); },
+    subscribe(f: (m: A[]) => void) { subs.add(f); f(msgs); return () => subs.delete(f); },
     start() { stopped = false; run().catch(e => { if (!stopped) console.error(e); }); return this; },
-    stop() { stopped = true; timers.forEach(clearTimeout); timers.clear(); gates.clear(); },
+    stop() { stopped = true; timers.forEach(t => clearTimeout(t)); timers.clear(); gates.clear(); },
     /* answer what the Captain is waiting on: 'plan', 'ask' or 'conf' */
-    answer(gateName, value) { const g = gates.get(gateName); if (g) { gates.delete(gateName); g(value); } },
+    answer(gateName: string, value?: unknown) { const g = gates.get(gateName); if (g) { gates.delete(gateName); g(value); } },
     /* map an onAction event from the transcript to the gate it answers */
-    act(e) { const g = { plan: 'plan', swarm: 'ask', conflict: 'conf' }[e.type]; if (g && /approve|answer|pick/.test(e.action)) this.answer(g, e.value); },
+    act(e: A) { const g = ({ plan: 'plan', swarm: 'ask', conflict: 'conf' } as A)[e.type]; if (g && /approve|answer|pick/.test(e.action)) this.answer(g, e.value); },
   };
 }
 
@@ -358,7 +360,7 @@ export function bigThread(n = 10000) {
     else if (k === 4 && r() < .4) out.push({ id: 'm' + i, role: 'event', text: `Worked for ${1 + Math.floor(r() * 9)}m ${Math.floor(r() * 60)}s` });
     else {
       const nb = 1 + Math.floor(r() * 3), blocks = [{ id: `m${i}-t`, type: 'thinking', state: 'done', text: THINK, ms: 2000 + Math.floor(r() * 20000) }];
-      for (let j = 0; j < nb; j++) { const t = kinds[Math.floor(r() * kinds.length)]; blocks.push(block(t, t === 'choice' ? 'done' : 'done', `m${i}-${j}`)); }
+      for (let j = 0; j < nb; j++) { const t = kinds[Math.floor(r() * kinds.length)]!; blocks.push(block(t, 'done', `m${i}-${j}`)); }
       out.push({ id: 'm' + i, role: 'captain', state: 'done', ms: 30000 + Math.floor(r() * 300000), blocks });
     }
   }

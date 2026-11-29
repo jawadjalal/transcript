@@ -1,0 +1,7 @@
+node_modules
+test
+e2e
+.github
+.changeset
+demo
+*.tgz

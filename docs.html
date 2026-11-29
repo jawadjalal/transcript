@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captain transcript docs</title>
+<meta name="description" content="Install, quick start, every part with its props, theming, the Vercel AI SDK adapter and recipes for the Captain transcript.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dist/styles.css">
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--captain-ground);color:var(--captain-ink)}
+body{font:400 14px/22px var(--captain-font);letter-spacing:.003em;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--captain-ink-3);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--captain-ink)}
+.top{display:flex;align-items:center;gap:16px;height:64px;padding:0 24px;max-width:1200px;margin:0 auto}
+.top b{font-weight:500}
+.top nav{margin-inline-start:auto;display:flex;gap:16px;color:var(--captain-ink-2)}
+.wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px;max-width:1200px;margin:0 auto;padding:16px 24px 96px}
+aside{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;gap:4px}
+aside a{display:block;padding:4px 8px;border-radius:5px;color:var(--captain-ink-2);text-decoration:none}
+aside a:hover{background:var(--captain-hover);color:var(--captain-ink)}
+aside .sub{padding-inline-start:20px;font-size:12px;line-height:20px}
+main{min-width:0;max-width:760px}
+h1{font-size:17px;line-height:24px;font-weight:500;margin:0 0 8px}
+h2{font-size:17px;line-height:24px;font-weight:500;margin:64px 0 12px;scroll-margin-top:24px}
+h3{font-size:14px;line-height:22px;font-weight:500;margin:32px 0 8px;scroll-margin-top:24px}
+p{margin:0 0 12px;color:var(--captain-ink-2)}
+p b,li b{color:var(--captain-ink);font-weight:500}
+ul{margin:0 0 12px;padding-inline-start:20px;color:var(--captain-ink-2)}
+li{margin:4px 0}
+code{font:12px/20px var(--captain-font-mono);padding:1px 4px;border-radius:4px;background:var(--captain-sink);box-shadow:var(--captain-sink-shadow);color:var(--captain-ink)}
+pre{position:relative;margin:0 0 16px;padding:12px 16px;border-radius:8px;background:var(--captain-sink);box-shadow:var(--captain-sink-shadow);overflow:auto;font:12px/20px var(--captain-font-mono);color:var(--captain-ink)}
+pre code{padding:0;background:none;box-shadow:none}
+pre button{position:absolute;inset-inline-end:8px;top:8px;height:24px;padding:0 8px;border:0;border-radius:4px;background:var(--captain-primary);color:var(--captain-primary-ink);font:400 12px/24px var(--captain-font);cursor:pointer;opacity:0;transition:opacity .12s}
+pre:hover button,pre button:focus-visible{opacity:1}
+table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:12px;line-height:20px}
+th{font-weight:500;text-align:start;color:var(--captain-ink);padding:8px 12px 8px 0;box-shadow:inset 0 -1px 0 var(--captain-rim)}
+td{padding:8px 12px 8px 0;vertical-align:top;color:var(--captain-ink-2);box-shadow:inset 0 -1px 0 var(--captain-rim-soft)}
+td:first-child{white-space:nowrap}
+td code{font-size:12px}
+.lede{font-size:17px;line-height:26px;color:var(--captain-ink);margin-bottom:24px}
+.live{height:420px;margin:24px 0 8px;border-radius:12px;overflow:hidden;box-shadow:var(--captain-raise);background:var(--captain-ground)}
+.cap{font-size:12px;color:var(--captain-ink-3)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 24px;margin:0 0 24px}
+.facts div{padding:8px 0;box-shadow:inset 0 -1px 0 var(--captain-rim-soft)}
+.facts b{display:block;font-weight:500;color:var(--captain-ink)}
+.facts span{font-size:12px;color:var(--captain-ink-2)}
+@media (max-width:820px){.wrap{grid-template-columns:1fr;gap:16px}aside{position:static;flex-direction:row;flex-wrap:wrap}aside .sub{display:none}.top nav{gap:12px}}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){--captain-ground:#0E0F11}}
+</style>
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react/jsx-runtime":"https://esm.sh/react@18.3.1/jsx-runtime","react-dom/client":"https://esm.sh/react-dom@18.3.1/client"}}</script>
+</head>
+<body data-theme="system">
+<header class="top"><b>Captain transcript</b><nav><a href="/">Playground</a><a href="/film">Film</a><a href="https://github.com/jawadjalal/transcript">GitHub</a></nav></header>
+<div class="wrap">
+<aside aria-label="On this page">
+  <a href="#install">Install</a>
+  <a href="#start">Quick start</a>
+  <a href="#ai-sdk">AI SDK</a>
+  <a href="#parts">Parts</a>
+  <a class="sub" href="#root">Root</a><a class="sub" href="#viewport">Viewport</a><a class="sub" href="#chips">Chips</a><a class="sub" href="#announcer">Announcer</a><a class="sub" href="#handle">Handle</a><a class="sub" href="#headless">Headless</a>
+  <a href="#blocks">Blocks</a>
+  <a href="#theming">Theming</a>
+  <a href="#a11y">Accessibility</a>
+  <a href="#recipes">Recipes</a>
+</aside>
+<main>
+<h1>Captain transcript</h1>
+<p class="lede">The chat transcript for agent apps. When the Captain plans, fans out a swarm, writes code, runs tests or needs an answer, the thread draws it: a plan you edit and approve, cells filling as agents work, a diff with review notes, a before and after you drag.</p>
+<div class="facts">
+  <div><b>14 blocks × 7 states</b><span>every one a fixture</span></div>
+  <div><b>60 fps at 10,000 messages</b><span>virtualised, measured</span></div>
+  <div><b>0 axe violations</b><span>WCAG 2.2 AA, light, dark, RTL</span></div>
+  <div><b>React only</b><span>no other dependency</span></div>
+</div>
+<div class="live" id="live"></div>
+<p class="cap">A scripted run, not a model. Answer it, or wait and it answers itself.</p>
+
+<h2 id="install">Install</h2>
+<p><b>shadcn.</b> Copies the source into your components folder, so you own it.</p>
+<pre><code>npx shadcn@latest add https://captain-transcript.vercel.app/r/captain-transcript.json</code></pre>
+<p>Add <code>captain-transcript-fixtures.json</code> for the demo data and the scripted run, and <code>captain-tokens.json</code> for the shared <code>--captain-*</code> stylesheet. Without it the transcript injects the tokens itself when the page has none.</p>
+<p><b>From GitHub.</b> Not on npm; install the repo. The built files are committed.</p>
+<pre><code>npm i github:jawadjalal/transcript</code></pre>
+<p><b>No build step.</b> <code>dist/index.js</code> is one ES module that imports only React.</p>
+<pre><code>import { CaptainTranscript } from 'https://cdn.jsdelivr.net/gh/jawadjalal/transcript@main/dist/index.js';</code></pre>
+
+<h2 id="start">Quick start</h2>
+<pre><code>'use client';
+import { CaptainTranscript, type Message } from '@/components/captain-transcript';
+
+const messages: Message[] = [
+  { id: 'm1', role: 'you', text: 'Add passkeys to sign-in.' },
+  { id: 'm2', role: 'captain', state: 'waiting', blocks: [
+    { id: 'p1', type: 'plan', state: 'waiting', steps: [
+      { id: 's1', title: 'Passkey routes on the server', type: 'build', agents: 2 },
+      { id: 's2', title: 'Tests for the iOS deep link', type: 'tests' },
+    ] },
+  ] },
+];
+
+export function Thread() {
+  return (
+    &lt;div style={{ height: 600 }}&gt;
+      &lt;CaptainTranscript messages={messages} onAction={e =&gt; console.log(e.block, e.action, e.value)} /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+<p>The transcript fills its parent, so give the parent a height. Messages are <code>you</code>, <code>captain</code> (a turn made of blocks) and <code>event</code> (a line between turns). Give a message a new object only when it changes; unchanged ones are skipped.</p>
+
+<h2 id="ai-sdk">With the Vercel AI SDK</h2>
+<p><code>fromUIMessages</code> turns <code>useChat</code> messages into turns. Text becomes text, reasoning becomes a thinking block, and tool calls become blocks: a tool named after a block (<code>plan</code>, <code>swarm</code>, <code>diff</code>, <code>terminal</code>, <code>tests</code>, <code>choice</code>…) draws as that block, with its input as the block's data. Any other tool draws as a call with its result. <code>data-plan</code>, <code>data-swarm</code> and the rest stream blocks too.</p>
+<pre><code>'use client';
+import { useChat } from '@ai-sdk/react';
+import { lastAssistantMessageIsCompleteWithToolCalls } from 'ai';
+import { CaptainTranscript } from '@/components/captain-transcript';
+import { fromUIMessages, toolOutputFor } from '@/components/captain-transcript-ai-sdk';
+
+export function Chat() {
+  const { messages, status, sendMessage, addToolOutput } = useChat({
+    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+  });
+  return (
+    &lt;CaptainTranscript
+      messages={fromUIMessages(messages, { status })}
+      onAction={e =&gt; { const out = toolOutputFor(e, messages); if (out) addToolOutput(out); }}
+    /&gt;
+  );
+}</code></pre>
+<p>On the server, give the model a <code>plan</code> tool with no <code>execute</code>. The plan shows as waiting; approving it sends <code>{ action: 'approve', value: steps }</code> back as the tool's output and the run continues. The adapter has no dependency on <code>ai</code>, and is safe to call on the server.</p>
+<table><thead><tr><th>Tool state</th><th>Block state</th></tr></thead><tbody>
+<tr><td><code>input-streaming</code></td><td><code>thinking</code>: the block's ghost, while its input arrives</td></tr>
+<tr><td><code>input-available</code></td><td><code>waiting</code> for tools in <code>interactive</code> (default plan, choice, conflict), otherwise <code>working</code></td></tr>
+<tr><td><code>approval-requested</code></td><td><code>waiting</code></td></tr>
+<tr><td><code>output-available</code></td><td><code>done</code>, with the output merged over the input</td></tr>
+<tr><td><code>output-error</code></td><td><code>done</code>, followed by a line saying it failed</td></tr>
+</tbody></table>
+<table><thead><tr><th>fromUIMessages option</th><th>Type</th><th></th></tr></thead><tbody>
+<tr><td><code>status</code></td><td><code>ChatStatus</code></td><td>useChat's status. The last turn shows Thinking or Agents working while it runs.</td></tr>
+<tr><td><code>tools</code></td><td><code>Record&lt;string, (call) =&gt; Block | Block[] | null&gt;</code></td><td>Draw a tool your own way, or hide it with null.</td></tr>
+<tr><td><code>interactive</code></td><td><code>string[]</code></td><td>Tools that wait on a person.</td></tr>
+<tr><td><code>name</code></td><td><code>string</code></td><td>The Captain's name on its turns.</td></tr>
+</tbody></table>
+
+<h2 id="parts">Parts</h2>
+<p><code>CaptainTranscript</code> is the parts put together. Arrange them yourself to move the chips, drop the announcer into your own live region, or add a header inside the root.</p>
+<pre><code>import { Transcript } from '@/components/captain-transcript';
+
+&lt;Transcript.Root messages={messages} onAction={onAction} theme="dark"&gt;
+  &lt;Transcript.Viewport empty={&lt;Empty /&gt;} /&gt;
+  &lt;Transcript.Float&gt;
+    &lt;Transcript.NeedsYou /&gt;
+    &lt;Transcript.JumpToLatest&gt;{n =&gt; n ? `${n} new` : 'Latest'}&lt;/Transcript.JumpToLatest&gt;
+  &lt;/Transcript.Float&gt;
+  &lt;Transcript.Announcer /&gt;
+&lt;/Transcript.Root&gt;</code></pre>
+
+<h3 id="root">Transcript.Root and CaptainTranscript</h3>
+<table><thead><tr><th>Prop</th><th>Type</th><th>Default</th><th></th></tr></thead><tbody>
+<tr><td><code>messages</code></td><td><code>Message[]</code></td><td></td><td>Controlled: the whole conversation.</td></tr>
+<tr><td><code>defaultMessages</code></td><td><code>Message[]</code></td><td><code>[]</code></td><td>Uncontrolled: the first messages. Add more with the handle's <code>append</code> and <code>update</code>.</td></tr>
+<tr><td><code>onAction</code></td><td><code>(e: ActionEvent) =&gt; void</code></td><td></td><td>Every approve, answer, pick, run and edit, with the block's id.</td></tr>
+<tr><td><code>theme</code></td><td><code>'light' | 'dark' | 'system'</code></td><td>the page</td><td>Left out, it follows <code>.dark</code> or <code>[data-theme]</code> on an ancestor.</td></tr>
+<tr><td><code>accent</code></td><td><code>string</code></td><td>token</td><td>Sets <code>--captain-accent</code> on this transcript only.</td></tr>
+<tr><td><code>name</code></td><td><code>string</code></td><td><code>'Captain'</code></td><td>The name on its turns.</td></tr>
+<tr><td><code>width</code></td><td><code>number</code></td><td><code>760</code></td><td>The reading column, in px.</td></tr>
+<tr><td><code>overscan</code></td><td><code>number</code></td><td><code>800</code></td><td>Extra px drawn above and below the screen.</td></tr>
+<tr><td><code>blocks</code></td><td><code>Record&lt;string, ComponentType&lt;BlockProps&gt;&gt;</code></td><td></td><td>Your own block kinds (<code>x-*</code>), or replacements for built-in ones.</td></tr>
+<tr><td><code>onLink</code></td><td><code>(blockId: string) =&gt; void</code></td><td></td><td>Called when someone copies a block's permalink.</td></tr>
+<tr><td><code>label</code></td><td><code>string</code></td><td><code>'Conversation with the Captain'</code></td><td>The feed's accessible name.</td></tr>
+<tr><td><code>dir</code></td><td><code>'ltr' | 'rtl'</code></td><td>inherited</td><td>Code, the timeline and previews stay left to right.</td></tr>
+<tr><td><code>injectStyles</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Set false when you import <code>styles.css</code> yourself.</td></tr>
+<tr><td><code>empty</code></td><td><code>ReactNode</code></td><td>the mark</td><td>CaptainTranscript only: what shows with no messages.</td></tr>
+<tr><td><code>className</code>, <code>style</code></td><td></td><td></td><td>On the root element.</td></tr>
+</tbody></table>
+
+<h3 id="viewport">Transcript.Viewport</h3>
+<p>The scrolling thread: an ARIA feed of articles, only the rows near the screen in the DOM. It follows new messages while you are at the bottom and holds your place when something above changes height. While you fling, rows not drawn yet come back as light skims until you stop.</p>
+<table><thead><tr><th>Prop</th><th>Type</th><th></th></tr></thead><tbody>
+<tr><td><code>empty</code></td><td><code>ReactNode</code></td><td>What shows with no messages.</td></tr>
+<tr><td><code>className</code></td><td><code>string</code></td><td>On the scroller.</td></tr>
+</tbody></table>
+
+<h3 id="chips">Transcript.Float, JumpToLatest, NeedsYou</h3>
+<p><code>Float</code> pins its children to the bottom of the transcript. <code>JumpToLatest</code> shows once you scroll up and counts what arrived since. <code>NeedsYou</code> shows when a block below the screen waits on you, and takes you to it. Both take an optional render function for the label.</p>
+
+<h3 id="announcer">Transcript.Announcer</h3>
+<p>A visually hidden <code>role="log"</code>. It reads the Captain's state changes, blocks that start waiting on you (with the question and the answers), test results, and each reply once it has finished streaming. It never reads word by word, and it does not read the history on mount.</p>
+
+<h3 id="handle">The ref handle</h3>
+<table><thead><tr><th>Member</th><th></th></tr></thead><tbody>
+<tr><td><code>scrollToBlock(id, smooth?)</code></td><td>Scrolls to a block or message, flashes it and focuses it. Wire a sidebar's "Needs you" rows to this.</td></tr>
+<tr><td><code>scrollToEnd(smooth?)</code></td><td>Back to the newest message.</td></tr>
+<tr><td><code>append(...messages)</code></td><td>Uncontrolled only.</td></tr>
+<tr><td><code>update(id, patch | fn)</code></td><td>Uncontrolled only: change one message.</td></tr>
+<tr><td><code>messages</code>, <code>element</code></td><td>The current messages and the root element.</td></tr>
+</tbody></table>
+
+<h3 id="headless">Headless</h3>
+<p><code>captain-transcript/headless</code> (or <code>captain-transcript-core.ts</code> from the registry) has the state without any markup or styles: <code>useTranscriptList</code> for the virtual list, <code>useAnnouncements</code> for screen-reader sentences, and <code>toText</code>, <code>describe</code>, <code>highlight</code> and <code>tree</code>. Build a different look on it.</p>
+<pre><code>const list = useTranscriptList(messages);
+return (
+  &lt;div ref={list.scrollRef} onScroll={list.onScroll} style={{ overflow: 'auto', height: '100%' }}&gt;
+    &lt;div style={{ paddingTop: list.padTop, paddingBottom: list.padBottom }}&gt;
+      &lt;div ref={list.rowsRef}&gt;{list.rows.map(r =&gt; &lt;Row key={r.message.id} data-id={r.message.id} {...r} /&gt;)}&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+);</code></pre>
+
+<h2 id="blocks">Blocks</h2>
+<p>Every block has an <code>id</code>, a <code>type</code> and a <code>state</code>: <code>thinking</code> (its ghost), <code>planning</code>, <code>delegating</code>, <code>working</code>, <code>waiting</code> (on you), <code>reviewing</code> or <code>done</code>. Live states take <code>since</code> for a timer. <code>by</code> and <code>to</code> name agents.</p>
+<table><thead><tr><th>Type</th><th>Data</th><th>Actions</th></tr></thead><tbody>
+<tr><td><code>text</code></td><td><code>text</code>, <code>streaming</code></td><td></td></tr>
+<tr><td><code>thinking</code></td><td><code>text</code>, <code>ms</code></td><td></td></tr>
+<tr><td><code>plan</code></td><td><code>steps: { id, title, type, agents }[]</code></td><td><code>approve</code>, <code>reorder</code>, <code>edit</code></td></tr>
+<tr><td><code>swarm</code></td><td><code>lanes: { id, title, agents }[]</code>, <code>ask</code></td><td><code>answer</code></td></tr>
+<tr><td><code>diff</code></td><td><code>files: { path, add, del, hunks }[]</code>, <code>note</code></td><td><code>accept</code>, <code>changes</code></td></tr>
+<tr><td><code>files</code></td><td><code>files: { path, add, del, by }[]</code></td><td></td></tr>
+<tr><td><code>terminal</code></td><td><code>cmd</code>, <code>lines</code>, <code>exit</code>, <code>ms</code></td><td><code>run</code>, <code>always</code>, <code>deny</code></td></tr>
+<tr><td><code>preview</code></td><td><code>url</code>, <code>before</code>, <code>after</code> (image URLs or nodes), <code>split</code></td><td><code>ship</code>, <code>revert</code></td></tr>
+<tr><td><code>tests</code></td><td><code>passed</code>, <code>failed</code>, <code>skipped</code>, <code>cases</code>, <code>failures</code></td><td><code>fix</code>, <code>ignore</code></td></tr>
+<tr><td><code>timeline</code></td><td><code>ms</code>, <code>now</code>, <code>lanes: { agent, spans }[]</code></td><td></td></tr>
+<tr><td><code>conflict</code></td><td><code>question</code>, <code>a</code>, <code>b</code>, <code>options</code>, <code>picked</code></td><td><code>pick</code></td></tr>
+<tr><td><code>choice</code></td><td><code>question</code>, <code>options: { id, label, detail, cost }[]</code>, <code>picked</code></td><td><code>pick</code></td></tr>
+<tr><td><code>cost</code></td><td><code>spent</code>, <code>cap</code>, <code>tokens</code>, <code>agents</code>, <code>items</code></td><td><code>raise</code>, <code>stop</code></td></tr>
+<tr><td><code>diagram</code></td><td><code>nodes</code> on a 0 to 100 grid, <code>edges</code>, <code>h</code></td><td><code>approve</code>, <code>changes</code></td></tr>
+</tbody></table>
+<p>The full shapes are in <code>captain-transcript-types.ts</code>. Agent types (review, tests, build, research, security, docs, design, ship) share their marks and colours with the composer and the sidebar; any other string gets a stable mark of its own.</p>
+
+<h2 id="theming">Theming</h2>
+<p>Every value is a CSS variable from the shared <code>--captain-*</code> set (<a href="https://github.com/jawadjalal/composer/blob/main/TOKENS.md">TOKENS.md</a>), the same one the composer and the sidebar read. All rules sit at zero specificity under <code>.ct</code>, so one line of yours wins. Values the transcript derives (sink, blur, inner radii, accent tints) are declared again on its root, so dials set on one transcript reshape that transcript.</p>
+<pre><code>.ct {
+  --captain-accent: #E5484D;
+  --captain-radius: 8px;      /* inner radii follow */
+  --captain-depth: .3;        /* shallower wells */
+  --captain-font: 'Inter', sans-serif;
+}</code></pre>
+<h3>Dark</h3>
+<p>Put <code>.dark</code> or <code>data-theme="dark"</code> on any ancestor (next-themes does this), or pass <code>theme</code>. <code>data-theme="system"</code> follows the OS.</p>
+<h3>Tailwind v4</h3>
+<p>Map the tokens into your theme so utilities and the transcript share them, or point the tokens at your shadcn colours:</p>
+<pre><code>@import "tailwindcss";
+@theme inline {
+  --color-ground: var(--captain-ground);
+  --color-ink: var(--captain-ink);
+  --color-accent: var(--captain-accent);
+}
+:root {
+  --captain-accent: var(--primary);
+  --captain-ground: var(--background);
+  --captain-ink: var(--foreground);
+}</code></pre>
+<h3>Plain CSS and server rendering</h3>
+<p>The stylesheet is injected on mount. To render on the server with no flash, import it and turn injection off:</p>
+<pre><code>import 'captain-transcript/styles.css';   // tokens and transcript; or transcript.css without tokens
+&lt;CaptainTranscript injectStyles={false} … /&gt;</code></pre>
+<p>Every part is a client component (<code>'use client'</code>); it renders on the server and touches the DOM only in effects, so the App Router is fine.</p>
+
+<h2 id="a11y">Accessibility</h2>
+<ul>
+<li>The thread is a <code>feed</code> of <code>article</code>s with positions; PageDown and PageUp move between messages.</li>
+<li>A block waiting on you takes focus with Tab. Enter takes its main action; 1 to 9 pick an answer.</li>
+<li>Plan steps reorder with the arrow keys on their handle, and say where they landed. The before and after is a slider with arrow, Home and End keys.</li>
+<li>Streaming is read once, when a reply is complete, through the announcer.</li>
+<li>Right to left mirrors the layout. Reduced motion stops every loop: durations come from tokens that drop to 0.</li>
+<li>axe finds nothing on the gallery, every block waiting, working, reviewing and delegating, dark, RTL and a live run (Playwright, WCAG 2.2 AA plus best practice).</li>
+</ul>
+
+<h2 id="recipes">Recipes</h2>
+<h3>Your own block</h3>
+<pre><code>function Deploy({ block, state, act }: BlockProps&lt;{ id: string; type: 'x-deploy'; url: string }&gt;) {
+  return (
+    &lt;div&gt;
+      &lt;a href={block.url}&gt;{block.url}&lt;/a&gt;
+      {state === 'waiting' &amp;&amp; &lt;ActionButton kind="ink" k="↵" onClick={() =&gt; act('promote')}&gt;Promote&lt;/ActionButton&gt;}
+    &lt;/div&gt;
+  );
+}
+&lt;CaptainTranscript blocks={{ 'x-deploy': Deploy }} … /&gt;</code></pre>
+<p>It gets the shell for free: the header, copy and permalink, folding, and the keys.</p>
+<h3>Stream without re-rendering the thread</h3>
+<pre><code>const ref = useRef&lt;TranscriptHandle&gt;(null);
+&lt;CaptainTranscript ref={ref} defaultMessages={history} /&gt;
+// as tokens arrive
+ref.current?.update('m42', m =&gt; ({ ...m, blocks: [{ ...m.blocks[0], text: text + delta, streaming: true }] }));</code></pre>
+<h3>Under the composer</h3>
+<pre><code>composer.on('submit', p =&gt; ref.current?.append({ id: p.id, role: 'you', text: p.text }));</code></pre>
+<p>Give the composer <code>look.glass: 0</code> and it sits flush under the thread.</p>
+<h3>From a sidebar</h3>
+<pre><code>&lt;Sidebar onSelect={item =&gt; ref.current?.scrollToBlock(item.block)} /&gt;</code></pre>
+<h3>Demo data</h3>
+<pre><code>import { fixture, gallery, bigThread, createSim } from '@/components/captain-transcript-fixtures';
+fixture('plan', 'waiting');   // one block in one state
+const sim = createSim();      // the passkeys run, about 40 seconds
+sim.subscribe(setMessages); sim.start();</code></pre>
+</main>
+</div>
+<script type="module">
+import { createElement as h, useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { CaptainTranscript } from './dist/index.js';
+import { createSim } from './dist/fixtures.js';
+function Live() {
+  const [sim] = useState(() => createSim({ auto: true, speed: 1.4 }));
+  const [m, setM] = useState([]);
+  useEffect(() => { const off = sim.subscribe(setM); sim.start(); return () => { off(); sim.stop(); }; }, [sim]);
+  return h(CaptainTranscript, { messages: m, onAction: e => sim.act(e), injectStyles: false, label: 'Example run' });
+}
+createRoot(document.getElementById('live')).render(h(Live));
+for (const pre of document.querySelectorAll('pre')) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy';
+  b.onclick = async () => { try { await navigator.clipboard.writeText(pre.querySelector('code').textContent); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1200); } catch {} };
+  pre.appendChild(b);
+}
+</script>
+</body>
+</html>
