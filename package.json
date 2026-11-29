@@ -1,0 +1,21 @@
+{
+  "name": "captain-transcript",
+  "version": "0.1.0",
+  "description": "A chat transcript for coding with a Captain: one agent that plans and runs swarms. Its turns are drawn: plans, swarms, diffs, previews, tests. One file, React only.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://captain-transcript.vercel.app",
+  "repository": { "type": "git", "url": "git+https://github.com/jawadjalal/transcript.git" },
+  "main": "captain-transcript.js",
+  "module": "captain-transcript.js",
+  "types": "captain-transcript.d.ts",
+  "exports": {
+    ".": { "types": "./captain-transcript.d.ts", "default": "./captain-transcript.js" },
+    "./fixtures": { "types": "./fixtures.d.ts", "default": "./fixtures.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["captain-transcript.js", "captain-transcript.d.ts", "fixtures.js", "fixtures.d.ts", "LICENSE"],
+  "peerDependencies": { "react": ">=18" },
+  "sideEffects": false,
+  "keywords": ["chat", "transcript", "agent", "swarm", "orchestrator", "captain", "react", "diff", "plan"]
+}

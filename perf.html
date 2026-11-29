@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Captain transcript, perf</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react-dom/client":"https://esm.sh/react-dom@18.3.1/client"}}</script>
+<style>html,body{margin:0;height:100%;background:#FAFAF9}#root{position:fixed;inset:0}</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+// The perf page: n messages (default 10,000), and optionally the live run streaming in under them.
+// ?n=10000&live=1. demo/perf.mjs drives it on a box.
+import { createElement as h, useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { CaptainTranscript } from './captain-transcript.js';
+import { bigThread, createSim } from './fixtures.js';
+const q = new URLSearchParams(location.search), n = +(q.get('n') || 10000), live = q.has('live');
+const t0 = performance.now();
+const base = bigThread(n);
+window.__build = performance.now() - t0;
+function App() {
+  const [m, set] = useState(base);
+  useEffect(() => { window.__mount = performance.now() - t0; if (!live) return; const s = createSim({ auto: true, speed: 1 }); const off = s.subscribe(x => set(base.concat(x))); s.start(); window.__sim = s; return () => { off(); s.stop(); }; }, []);
+  return h(CaptainTranscript, { messages: m, theme: 'light' });
+}
+createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

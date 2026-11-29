@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Captain transcript</title>
+<meta name="description" content="An open-source chat transcript for coding with a Captain: one agent that plans and runs swarms. Its turns are drawn: plans, swarms, diffs, previews, tests. One file, React only, MIT.">
+<meta property="og:title" content="Captain transcript">
+<meta property="og:description" content="A chat transcript where the agent's output is visual. One file, React only, MIT.">
+<meta property="og:image" content="media/still-plan.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jawadjalal/composer@main/kit/composer-kit.css">
+<script src="https://cdn.jsdelivr.net/gh/jawadjalal/composer@main/kit/composer-kit.js" defer></script>
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react-dom/client":"https://esm.sh/react-dom@18.3.1/client"}}</script>
+<style>
+:root{--bg:#ECECEA;--win:#FAFAF9;--ink:#171717;--i2:#6F6F6D;--i3:#A2A2A0;--ln:rgba(0,0,0,.08);--wl:rgba(0,0,0,.045);--ws:inset 0 1px 2px rgba(0,0,0,.1),inset 0 0 0 .5px rgba(0,0,0,.07);--hv:rgba(0,0,0,.05);--inv:#fff;--sh:0 0 0 .5px rgba(0,0,0,.08),0 30px 80px -40px rgba(0,0,0,.35);--code:#F3F3F1}
+html[data-theme=dark]{--bg:#0C0C0D;--win:#141415;--ink:#EDEDEB;--i2:#9D9D9A;--i3:#62625F;--ln:rgba(255,255,255,.08);--wl:rgba(0,0,0,.35);--ws:inset 0 1px 2px rgba(0,0,0,.55),inset 0 0 0 .5px rgba(255,255,255,.06);--hv:rgba(255,255,255,.055);--inv:#111;--sh:0 0 0 .5px rgba(255,255,255,.07),0 30px 80px -30px rgba(0,0,0,.8);--code:#101011}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:400 14px/20px Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.006em;-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01','tnum'}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;outline:none}
+a{color:inherit;text-decoration:none}
+.page{max-width:1440px;margin:0 auto;padding:24px 32px 64px}
+.top{display:flex;align-items:baseline;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.top h1{font-size:14px;font-weight:550;margin:0}
+.top p{margin:0;color:var(--i2)}
+.top nav{margin-left:auto;display:flex;gap:16px;color:var(--i2)}
+.top nav a:hover{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:24px;align-items:start}
+.win{position:relative;height:calc(100vh - 120px);min-height:640px;max-height:960px;border-radius:16px;background:var(--win);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
+#tx{position:relative;flex:1;min-height:0}
+.dock{padding:0 24px 16px;display:flex;justify-content:center;background:var(--win)}
+.dock>div{width:100%;max-width:712px}
+.panel{border-radius:16px;background:var(--win);box-shadow:var(--sh);padding:16px 20px 20px;position:sticky;top:16px}
+.row{display:grid;grid-template-columns:72px 1fr;align-items:start;gap:12px;padding:8px 0}
+.row>span{color:var(--i2);padding-top:4px}
+.seg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:2px;border-radius:8px;background:var(--wl);box-shadow:var(--ws);justify-self:start}
+.seg button{position:relative;z-index:1;height:28px;padding:0 12px;color:var(--i2);font-size:12px;white-space:nowrap;transition:color .2s}
+.seg button[aria-pressed=true]{color:var(--inv)}
+.seg i{position:absolute;left:2px;top:2px;bottom:2px;border-radius:6px;background:var(--ink);transition:transform .3s cubic-bezier(.3,.8,.2,1),width .3s;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.2)}
+.words{display:flex;flex-wrap:wrap;gap:0 2px}
+.words button{height:28px;padding:0 8px;border-radius:6px;color:var(--i3);transition:color .15s,background .15s}
+.words button:hover{color:var(--ink);background:var(--hv)}
+.words button[aria-pressed=true]{color:var(--ink);background:var(--hv)}
+.sw{display:flex;gap:8px;padding-top:4px}
+.sw button{width:20px;height:20px;border-radius:5px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .15s}
+.sw button[aria-pressed=true]{transform:scale(1.15);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2),0 0 0 2px var(--win),0 0 0 3px var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 4px 0;color:var(--i2);font-size:12px}
+.stats b{font-weight:550;color:var(--ink)}
+.out{margin-top:16px;padding-top:12px;box-shadow:0 -.5px 0 var(--ln)}
+.out-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.out-h .cp{margin-left:auto;height:28px;padding:0 12px;border-radius:6px;background:var(--ink);color:var(--inv);font-size:12px;transition:transform .12s}
+.out-h .cp:active{transform:scale(.97)}
+pre.code{margin:0;max-height:300px;overflow:auto;padding:12px;border-radius:8px;background:var(--wl);box-shadow:var(--ws);font:12px/20px 'JetBrains Mono',ui-monospace,monospace;color:var(--i2);white-space:pre}
+.film{margin-top:24px;border-radius:16px;overflow:hidden;box-shadow:var(--sh);background:#000}
+.film video{display:block;width:100%;aspect-ratio:16/9}
+@media (max-width:1000px){.grid{grid-template-columns:1fr}.panel{position:static}.page{padding:16px}.win{height:760px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <h1>Captain transcript</h1>
+    <p>The conversation with an agent that plans and runs swarms, drawn instead of written.</p>
+    <nav><a href="https://github.com/jawadjalal/transcript">GitHub</a><a href="#film">Film</a><a href="https://captain-sidebar.vercel.app">Sidebar</a><a href="https://jawadjalal.com/composer">Composer</a></nav>
+  </header>
+  <div id="app"></div>
+  <div class="film" id="film"><video src="media/captain-transcript-16x9.mp4" controls playsinline preload="none" poster="media/still-swarm.png"></video></div>
+</div>
+<script type="module" src="playground.js"></script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Captain transcript, the film</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react-dom/client":"https://esm.sh/react-dom@18.3.1/client"}}</script>
+<style>
+/* 1920x1080. A camera moves over one app window on a flat ground, Rico style: big crops, never the whole UI small. */
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#E9E9E6}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.win{position:absolute;left:0;top:0;width:1180px;height:5200px;border-radius:24px;background:#FAFAF9;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 40px 120px -40px rgba(0,0,0,.3);overflow:hidden}
+.bar{height:56px;display:flex;align-items:center;gap:12px;padding:0 24px;box-shadow:inset 0 -.5px 0 rgba(0,0,0,.07);font:400 14px/20px Inter,sans-serif;color:#6F6F6D;letter-spacing:-.006em}
+.bar b{color:#171717;font-weight:550}
+#tx{position:absolute;left:0;right:0;top:56px;bottom:0}
+#cur{position:absolute;left:0;top:0;width:36px;height:36px;pointer-events:none;z-index:9;opacity:0;transition:opacity .3s;will-change:transform}
+#cur svg{display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25));transition:transform .12s}
+#cur.press svg{transform:scale(.86)}
+#end{position:absolute;left:96px;bottom:88px;font:550 40px/48px Inter,sans-serif;letter-spacing:-.025em;color:#171717;opacity:0;transform:translateY(12px);transition:opacity .8s,transform .8s cubic-bezier(.3,.8,.2,1)}
+#end span{display:block;font-weight:400;color:#6F6F6D}
+#end.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div id="world"><div class="win"><div class="bar"><b>northwind</b><span>Add passkeys to sign-in</span></div><div id="tx"></div></div></div>
+<div id="cur"><svg width="36" height="36" viewBox="0 0 24 24"><path d="M5 3l14 8.2-6.3 1.5L9.6 19z" fill="#171717" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+<div id="end">Captain transcript<span>Open source. React, nothing else.</span></div>
+<script type="module">
+import { createElement as h, useState, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import { CaptainTranscript } from './captain-transcript.js';
+import { PLAN, ASK, DIFF, NOTE, TERM, TESTS, TIMELINE, CONFLICT, COST, THINK, INTRO, OUTRO, SignIn } from './fixtures.js';
+
+/* ---------- the transcript, fed by this script ---------- */
+let msgs = [], steps = PLAN;
+const subs = new Set(), waits = new Map();
+const emit = () => subs.forEach(f => f(msgs));
+const add = m => { msgs = [...msgs, m]; emit(); };
+const turn = (id, p) => { msgs = msgs.map(m => m.id === id ? { ...m, ...(typeof p === 'function' ? p(m) : p) } : m); emit(); };
+const put = (t, b) => turn(t, m => ({ blocks: [...m.blocks, b] }));
+const blk = (t, id, p) => turn(t, m => ({ blocks: m.blocks.map(b => b.id === id ? { ...b, ...(typeof p === 'function' ? p(b) : p) } : b) }));
+const until = name => new Promise(r => waits.set(name, r));
+const onAction = e => {
+  if (e.type === 'plan' && (e.action === 'reorder' || e.action === 'edit')) steps = e.value;
+  const g = { plan: 'plan', swarm: 'ask', conflict: 'conf' }[e.type];
+  if (g && waits.has(g) && /approve|answer|pick/.test(e.action)) { const r = waits.get(g); waits.delete(g); r(e.value); }
+};
+function App() {
+  const [m, set] = useState(msgs);
+  useEffect(() => { subs.add(set); return () => subs.delete(set); }, []);
+  return h(CaptainTranscript, { messages: m, theme: 'light', width: 800, overscan: 8000, onAction });
+}
+createRoot(document.getElementById('tx')).render(h(App));
+
+/* ---------- time, camera and cursor ---------- */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const frame = () => new Promise(r => requestAnimationFrame(r));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const W = 1920, H = 1080, world = document.getElementById('world');
+const cam = { cx: 590, cy: 300, s: 2.2, tok: 0 };
+const apply = () => { world.style.transform = `translate(${W / 2 - cam.cx * cam.s}px,${H / 2 - cam.cy * cam.s}px) scale(${cam.s})`; };
+apply();
+/* where an element sits in the world, so the camera can frame it */
+const wr = el => { const r = el.getBoundingClientRect(), ox = W / 2 - cam.cx * cam.s, oy = H / 2 - cam.cy * cam.s; return { x: (r.left - ox) / cam.s, y: (r.top - oy) / cam.s, w: r.width / cam.s, h: r.height / cam.s }; };
+const $ = q => document.querySelector(q);
+const B = id => $(`[data-block="${id}"]`);
+/* put point (ax, ay) of el at frame point (fx, fy), at scale s */
+async function go(el, { ax = .5, ay = 0, fx = .5, fy = .3, s = 2, ms = 1400, dx = 0, dy = 0 } = {}) {
+  const tok = ++cam.tok, r = wr(el), s0 = cam.s, x0 = cam.cx, y0 = cam.cy;
+  const px = r.x + r.w * ax + dx, py = r.y + r.h * ay + dy;
+  const x1 = px + (W / 2 - fx * W) / s, y1 = py + (H / 2 - fy * H) / s;
+  const t0 = performance.now();
+  for (;;) {
+    await frame();
+    if (tok !== cam.tok) return;
+    const k = Math.min(1, (performance.now() - t0) / ms), e = ease(k);
+    cam.s = Math.exp(Math.log(s0) + (Math.log(s) - Math.log(s0)) * e);
+    cam.cx = x0 + (x1 - x0) * e; cam.cy = y0 + (y1 - y0) * e; apply();
+    if (k >= 1) return;
+  }
+}
+const cur = document.getElementById('cur'), cp = { x: 1500, y: 1180 };
+const place = () => { cur.style.transform = `translate(${cp.x - 8}px,${cp.y - 6}px)`; };
+place();
+const center = (el, ox = .5, oy = .5) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width * ox, y: r.top + r.height * oy }; };
+async function point(target, ms = 900) {
+  cur.style.opacity = 1;
+  const x0 = cp.x, y0 = cp.y, t0 = performance.now();
+  for (;;) {
+    await frame();
+    const k = Math.min(1, (performance.now() - t0) / ms), e = ease(k), p = typeof target === 'function' ? target() : target;
+    cp.x = x0 + (p.x - x0) * e; cp.y = y0 + (p.y - y0) * e; place();
+    if (k >= 1) return;
+  }
+}
+async function click(el) { cur.classList.add('press'); await wait(110); el.click(); await wait(90); cur.classList.remove('press'); }
+const ptr = (el, type, x, y) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1 }));
+async function drag(el, path, ms) {
+  const a = center(el); await point(a, 700);
+  cur.classList.add('press'); ptr(el, 'pointerdown', cp.x, cp.y); await wait(80);
+  const t0 = performance.now();
+  for (;;) {
+    await frame();
+    const k = Math.min(1, (performance.now() - t0) / ms), p = path(k);
+    cp.x = p.x; cp.y = p.y; place(); ptr(window, 'pointermove', cp.x, cp.y);
+    if (k >= 1) break;
+  }
+  await wait(60); ptr(window, 'pointerup', cp.x, cp.y); cur.classList.remove('press');
+}
+
+/* ---------- the run ---------- */
+const T = 'cap';
+const stream = async (id, text, every = 40) => { const w = text.split(/(?<=\s)/); let s = ''; for (let i = 0; i < w.length; i++) { s += w[i]; if (i % 2 || i === w.length - 1) { blk(T, id, { text: s }); await wait(every); } } };
+const lanesFrom = st => st.map(s => ({ id: 'l-' + s.id, title: s.title, agents: Array.from({ length: s.agents }, (_, i) => ({ id: `${s.type}-${String(i + 1).padStart(2, '0')}`, type: s.type, state: 'queued', step: '', ms: 0 })) }));
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const tick = rule => blk(T, 'swarm', b => ({ lanes: b.lanes.map(l => ({ ...l, agents: l.agents.map(a => rule(a) || a) })) }));
+
+window.__film = async () => {
+  await document.fonts.ready;
+  add({ id: 'you', role: 'you', text: 'Add passkeys to sign-in. Keep passwords as a fallback, and don’t break the mobile app.' });
+  await frame(); await frame();
+  go($('.ct-you-b'), { ax: 1, ay: .5, fx: .78, fy: .34, s: 2.3, ms: 10 });
+  await wait(500);
+  add({ id: T, role: 'captain', state: 'thinking', since: Date.now(), blocks: [{ id: 'think', type: 'thinking', state: 'thinking', text: '', since: Date.now() }] });
+  await frame(); await frame();
+  /* A. the Captain arrives, big, and thinks */
+  go($('.ct-th'), { ax: 0, ay: .5, fx: .2, fy: .55, s: 2.6, ms: 1600 });
+  await stream('think', THINK.slice(0, 260), 34);
+  blk(T, 'think', { state: 'done', ms: 4000 });
+  turn(T, { state: 'planning', since: Date.now() });
+  put(T, { id: 'intro', type: 'text', text: '', streaming: true });
+  await frame();
+  go(B('intro'), { ax: 0, ay: 0, fx: .12, fy: .3, s: 2.1, ms: 1500 });
+  await stream('intro', INTRO, 36);
+  blk(T, 'intro', { streaming: false });
+  /* B. the plan writes itself, you move a step, you approve */
+  put(T, { id: 'plan', type: 'plan', state: 'planning', title: 'Add passkeys to sign-in', steps: PLAN, since: Date.now() });
+  await frame(); await frame();
+  go(B('plan'), { ax: .5, ay: 0, fx: .5, fy: .12, s: 1.9, ms: 1400 });
+  await wait(1300);
+  blk(T, 'plan', { state: 'waiting' }); turn(T, { state: 'waiting' });
+  await wait(500);
+  const rows = B('plan').querySelectorAll('.ct-step'), grip = rows[4].querySelector('.ct-grip');
+  const a = center(grip), target = rows[1].getBoundingClientRect();
+  const dy = target.top + target.height / 2 - a.y;
+  await drag(grip, k => ({ x: a.x + Math.sin(k * Math.PI) * 6, y: a.y + dy * ease(k) }), 1000);
+  await wait(450);
+  const approve = B('plan').querySelector('.ct-b-ink');
+  await point(() => center(approve, .3, .55), 750);
+  await wait(150);
+  const gPlan = until('plan'); await click(approve); await gPlan;
+  blk(T, 'plan', { state: 'done' });
+  /* C. the swarm fans out, fills, asks one question, finishes */
+  turn(T, { state: 'delegating', since: Date.now() });
+  put(T, { id: 'swarm', type: 'swarm', state: 'delegating', title: 'Passkeys', lanes: lanesFrom(steps), since: Date.now() });
+  await frame(); await frame();
+  point({ x: 1840, y: 1160 }, 900);
+  go(B('swarm'), { ax: .5, ay: 0, fx: .5, fy: .16, s: 1.95, ms: 1300 });
+  await wait(1100);
+  blk(T, 'swarm', { state: 'working' }); turn(T, { state: 'working', since: Date.now() });
+  for (let i = 0; i < 7; i++) { tick(a => a.state === 'queued' && rnd() < .5 && a.type !== 'review' ? { ...a, state: 'working' } : a.state === 'working' && rnd() < .12 ? { ...a, state: 'done' } : null); await wait(200); }
+  tick(a => a.id === 'tests-02' ? { ...a, state: 'needs' } : a.state === 'queued' && a.type !== 'review' ? { ...a, state: 'working' } : null);
+  blk(T, 'swarm', { state: 'waiting', ask: ASK }); turn(T, { state: 'waiting' });
+  await wait(700);
+  const fix = B('swarm').querySelector('.ct-ask .ct-b-ink');
+  await point(() => center(fix, .4, .55), 800);
+  await wait(200);
+  const gAsk = until('ask'); await click(fix); await gAsk;
+  blk(T, 'swarm', b => ({ state: 'working', ask: null, lanes: b.lanes.map(l => ({ ...l, agents: l.agents.map(a => a.state === 'needs' ? { ...a, state: 'working', step: 'Fixing ?next on iOS' } : a) })) }));
+  turn(T, { state: 'working' });
+  point({ x: 1860, y: 1180 }, 900);
+  for (let i = 0; i < 9; i++) { tick(a => a.state === 'queued' ? { ...a, state: 'working' } : a.state === 'working' && rnd() < .3 ? { ...a, state: 'done' } : null); await wait(190); }
+  tick(a => ({ ...a, state: 'done' }));
+  blk(T, 'swarm', { state: 'done' });
+  /* D. the diff, reviewed in place */
+  put(T, { id: 'diff', type: 'diff', state: 'reviewing', files: DIFF, note: NOTE, by: { id: 'review-01', type: 'review' }, since: Date.now() });
+  turn(T, { state: 'reviewing', since: Date.now() });
+  await frame(); await frame();
+  await go(B('diff'), { ax: .5, ay: 0, fx: .5, fy: .1, s: 1.62, ms: 1300 });
+  go(B('diff'), { ax: .5, ay: 0, fx: .5, fy: .1, s: 1.7, dy: 260, ms: 3200 });
+  await wait(3000);
+  blk(T, 'diff', { state: 'done', by: null });
+  /* E. tests run */
+  put(T, { id: 'tests', type: 'tests', state: 'working', cases: 'r'.repeat(143), passed: 0, skipped: 0 });
+  await frame(); await frame();
+  go(B('tests'), { ax: .5, ay: 0, fx: .5, fy: .3, s: 2.2, ms: 1100 });
+  for (let i = 1; i <= 14; i++) { const n = Math.round(i / 14 * 143); blk(T, 'tests', { cases: TESTS.cases.slice(0, n) + 'r'.repeat(143 - n), passed: (TESTS.cases.slice(0, n).match(/p/g) || []).length }); await wait(110); }
+  blk(T, 'tests', { ...TESTS, state: 'done' });
+  await wait(300);
+  /* F. the hero: the running app, before and after */
+  put(T, { id: 'prev', type: 'preview', state: 'done', title: 'Sign-in, before and after', url: 'northwind.dev/sign-in', before: h(SignIn, { after: false }), after: h(SignIn, { after: true }), split: .92 });
+  turn(T, { state: 'reviewing' });
+  await frame(); await frame();
+  await go(B('prev'), { ax: .5, ay: .5, fx: .5, fy: .5, s: 1.42, dy: 22, ms: 1300 });
+  const handle = B('prev').querySelector('.ct-split'), box = B('prev').querySelector('.ct-win-b').getBoundingClientRect(), hy = box.top + box.height * .62;
+  const xs = [.92, .08, .5];
+  await drag(handle, k => { const seg = k < .62 ? 0 : 1, kk = seg ? (k - .62) / .38 : k / .62, e = ease(kk); return { x: box.left + box.width * (xs[seg] + (xs[seg + 1] - xs[seg]) * e), y: hy + Math.sin(k * Math.PI) * 10 }; }, 3100);
+  await wait(500);
+  point({ x: 1880, y: 1200 }, 900);
+  /* G. two agents disagree: one question */
+  put(T, { id: 'conf', type: 'conflict', state: 'waiting', ...CONFLICT });
+  turn(T, { state: 'waiting' });
+  await frame(); await frame();
+  go(B('conf'), { ax: .5, ay: 0, fx: .5, fy: .14, s: 1.85, ms: 1300 });
+  await wait(1500);
+  const pick = B('conf').querySelector('.ct-b-ink');
+  await point(() => center(pick, .4, .55), 800);
+  await wait(150);
+  const gConf = until('conf'); await click(pick); await gConf;
+  blk(T, 'conf', { state: 'done', picked: 'a' });
+  await wait(500);
+  point({ x: 1880, y: 1200 }, 900);
+  /* H. what it took, then pull back */
+  turn(T, { state: 'done' });
+  put(T, { id: 'tl', type: 'timeline', state: 'done', ...TIMELINE });
+  put(T, { id: 'cost', type: 'cost', state: 'done', ...COST });
+  put(T, { id: 'outro', type: 'text', text: '', streaming: true });
+  await frame(); await frame();
+  go(B('tl'), { ax: .5, ay: 0, fx: .5, fy: .12, s: 1.5, ms: 1500 });
+  await stream('outro', OUTRO, 40);
+  blk(T, 'outro', { streaming: false });
+  turn(T, { state: 'done', ms: 192000, agents: 14, cost: 3.84 });
+  await wait(600);
+  await go(B('outro'), { ax: 0, ay: 1, fx: .52, fy: .5, s: 1.25, dy: 40, ms: 1800 });
+  document.getElementById('end').classList.add('on');
+  await wait(2200);
+  window.__done = true;
+};
+if (!/rec/.test(location.search)) addEventListener('load', () => setTimeout(() => window.__film(), 600));
+</script>
+</body>
+</html>
