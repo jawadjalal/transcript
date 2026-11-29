@@ -914,7 +914,7 @@ button.ct-tr:hover{background:var(--hv);color:var(--ink)}
 .ct-more{display:block;width:100%;height:32px;color:var(--i2);font-size:12px;text-align:center;box-shadow:inset 0 .5px 0 var(--ln);transition:background .15s}
 .ct-more:hover{background:var(--hv);color:var(--ink)}
 .ct-note{display:flex;align-items:center;gap:8px;margin:4px 12px 4px 88px;padding:8px 12px;border-radius:8px;background:var(--card);box-shadow:var(--sh);font-size:12px;line-height:16px;color:var(--i2);animation:ct-pop .4s .6s cubic-bezier(.2,1.2,.4,1) both}
-.ct-note b{color:var(--ink)}
+.ct-note b{color:var(--ink);white-space:nowrap}
 .kc{color:var(--i3)}.ks{color:var(--s)}.kk{color:var(--k)}.kn{color:var(--n)}.kt{color:var(--t)}.kf{color:var(--f)}.kp{color:var(--p)}
 
 /* terminal: the one dark slab, in both themes */
