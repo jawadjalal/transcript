@@ -192,8 +192,9 @@ Measured on a 2 vCPU Linux box, 29 Nov 2026:
 
 ## Tested
 
-- **148 unit tests** (Vitest, jsdom): every block in every state, axe on each, actions, announcements, controlled and uncontrolled, custom blocks, the AI SDK adapter, the list maths.
+- **153 unit tests** (Vitest, jsdom): every block in every state, axe on each, actions, announcements, controlled and uncontrolled, custom blocks, the AI SDK adapter (including that it never writes into useChat's messages), the list maths.
 - **17 end-to-end tests** (Playwright, Chromium), with **zero axe violations** (WCAG 2.0, 2.1, 2.2 A and AA, and best practice) on: the gallery in light and dark, every block waiting in light and dark, every block working, reviewing and delegating, right to left, and a live run mid-swarm and at the end. They also drive the plan from the keyboard and by dragging, the before and after slider, jump to latest, reduced motion and the dark tokens.
+- **An independent review** (a second model reading the source cold) found ten bugs: scroll anchoring over unmeasured rows, rows not re-observed after a remount, the adapter writing into useChat's messages, a stopped run stuck as working, the live log re-reading itself, plan focus and drag slips, a denied call showing exit 0, PageDown stolen from code, and Copy saying it copied when it didn't. All ten are fixed, with tests where jsdom can reach.
 - **CI** runs on every push and pull request: the token check against composer, typecheck, unit tests, build (and that the committed `dist` matches it), the size budget, the registry build (and that `r/` matches it), the end-to-end tests, and a `next build` of the T3 example.
 
 ## Performance, measured
@@ -222,13 +223,13 @@ Built with tsup, ES modules only, React the only import.
 
 | File | Minified | gzip | brotli |
 |---|---|---|---|
-| `dist/index.js`, everything: all blocks, the CSS, the tokens, the pixel marks, syntax colour and the virtual list | 94 KB | 26.0 KB | 23.2 KB |
-| `dist/headless.js`, the core with no styles | 18 KB | 6.7 KB | 6.2 KB |
-| `dist/ai-sdk.js`, the adapter | 4.3 KB | 1.8 KB | 1.7 KB |
+| `dist/index.js`, everything: all blocks, the CSS, the tokens, the pixel marks, syntax colour and the virtual list | 94 KB | 26.1 KB | 23.3 KB |
+| `dist/headless.js`, the core with no styles | 18 KB | 6.8 KB | 6.3 KB |
+| `dist/ai-sdk.js`, the adapter | 4.5 KB | 1.9 KB | 1.7 KB |
 | `dist/fixtures.js`, demo data | 22 KB | 8.1 KB | 7.2 KB |
 | `dist/styles.css`, if you'd rather link the CSS | 43 KB | 8.0 KB | 7.0 KB |
 
-CI fails a pull request that grows past the budgets (size-limit, brotli, tree-shaken): 26 kB for the whole transcript (now 23.1), 4 kB for the headless hooks (3.6) and 2 kB for the adapter (1.6).
+CI fails a pull request that grows past the budgets (size-limit, brotli, tree-shaken): 26 kB for the whole transcript (now 23.3), 4 kB for the headless hooks (3.8) and 2 kB for the adapter (1.7).
 
 ## Not done yet
 

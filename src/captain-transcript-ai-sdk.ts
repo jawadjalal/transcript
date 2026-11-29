@@ -79,13 +79,15 @@ export function toolToBlocks(c: ToolCall, o: FromUIMessagesOptions = {}): Block[
   return [{
     id: c.id, type: 'terminal', title: c.name, state: st === 'thinking' ? 'working' : st,
     cmd: `${c.name}(${c.input === undefined ? '' : json(c.input).replace(/\s*\n\s*/g, ' ')})`,
-    lines: err ? [c.errorText || 'error'] : c.output === undefined ? [] : json(c.output).split('\n').slice(0, 200),
-    exit: c.state === 'output-available' ? 0 : err ? 1 : null,
+    lines: err ? [c.errorText || 'error'] : c.state === 'output-denied' ? ['denied'] : c.output === undefined ? [] : json(c.output).split('\n').slice(0, 200),
+    // exit 0 only once the tool has really finished; a denied call is not a success
+    exit: c.state === 'output-available' && !c.preliminary ? 0 : err || c.state === 'output-denied' ? 1 : null,
   }];
 }
-/* a half-streamed tool input can miss arrays the bodies map over */
+/* a half-streamed tool input can miss arrays the bodies map over. It fills copies: the arrays and their items
+   still belong to useChat's message, which is sent back to the model and may be saved */
 function fill(b: Record<string, unknown>) {
-  const arr = (k: string) => { if (!Array.isArray(b[k])) b[k] = []; };
+  const arr = (k: string) => { b[k] = Array.isArray(b[k]) ? (b[k] as unknown[]).map(x => (x && typeof x === 'object' && !Array.isArray(x) ? { ...x } : x)) : []; };
   switch (b.type) {
     case 'plan': arr('steps'); (b.steps as Array<Record<string, unknown>>).forEach((s, i) => { s.id ??= 's' + i; s.type ??= 'build'; s.title ??= ''; }); break;
     case 'swarm': arr('lanes'); (b.lanes as Array<Record<string, unknown>>).forEach((l, i) => { l.id ??= 'l' + i; if (!Array.isArray(l.agents)) l.agents = []; }); break;
@@ -96,7 +98,7 @@ function fill(b: Record<string, unknown>) {
     case 'choice': arr('options'); (b.options as Array<Record<string, unknown>>).forEach((x, i) => { x.id ??= String(i); x.label ??= ''; }); break;
     case 'cost': arr('items'); break;
     case 'diagram': arr('nodes'); arr('edges'); break;
-    case 'conflict': { const side = (k: string) => { const s = obj(b[k]); s.agent = { id: '?', type: 'build', ...obj(s.agent) }; s.title ??= ''; b[k] = s; }; side('a'); side('b'); b.question ??= ''; break; }
+    case 'conflict': { const side = (k: string) => { const s = { ...obj(b[k]) }; s.agent = { id: '?', type: 'build', ...obj(s.agent) }; s.title ??= ''; b[k] = s; }; side('a'); side('b'); b.question ??= ''; break; }
   }
 }
 
@@ -104,17 +106,21 @@ function fill(b: Record<string, unknown>) {
  * useChat's messages as transcript messages. User messages become your turns; assistant messages become Captain
  * turns: text → text, reasoning → thinking, tool calls → blocks, and data-<block type> parts → that block.
  */
-const CACHE = new WeakMap<UIMessageLike, { k: string; o: FromUIMessagesOptions['tools']; m: Message | null }>();
+const CACHE = new WeakMap<UIMessageLike, { k: string; o: FromUIMessagesOptions['tools']; m: Message | null; last: boolean | null }>();
 export function fromUIMessages(ui: UIMessageLike[], o: FromUIMessagesOptions = {}): Message[] {
   const out: Message[] = [];
   const live = o.status === 'submitted' || o.status === 'streaming';
+  let lastDep = false;
   ui.forEach((m, mi) => {
     // useChat keeps finished messages as the same objects: map each once, so unchanged turns keep their identity
-    const k = `${mi === ui.length - 1 && live}|${o.name || ''}|${(o.interactive || []).join()}`, hit = CACHE.get(m);
-    if (hit && hit.k === k && hit.o === o.tools) { if (hit.m) out.push(hit.m); return; }
+    const isLast = mi === ui.length - 1;
+    const k = `${isLast && live}|${o.name || ''}|${(o.interactive || []).join()}`, hit = CACHE.get(m);
+    // a turn whose state hung on being last (a stopped run reads as working until another turn follows) is mapped again when that changes
+    if (hit && hit.k === k && hit.o === o.tools && (hit.last === null || hit.last === isLast)) { if (hit.m) out.push(hit.m); return; }
     const before = out.length;
+    lastDep = false;
     one(m, mi);
-    CACHE.set(m, { k, o: o.tools, m: out.length > before ? out[out.length - 1]! : null });
+    CACHE.set(m, { k, o: o.tools, m: out.length > before ? out[out.length - 1]! : null, last: lastDep ? isLast : null });
   });
   function one(m: UIMessageLike, mi: number) {
     const parts = m.parts || [];
@@ -136,6 +142,7 @@ export function fromUIMessages(ui: UIMessageLike[], o: FromUIMessagesOptions = {
     const waiting = blocks.some(b => b.state === 'waiting');
     const working = blocks.some(b => b.state && b.state !== 'done' && b.state !== 'waiting');
     const state: State = waiting ? 'waiting' : last && live ? (blocks.length ? 'working' : 'thinking') : working && last ? 'working' : 'done';
+    if (!waiting && working) lastDep = true;
     const turn: CaptainMessage = { id: m.id, role: 'captain', state, blocks };
     if (o.name) turn.name = o.name;
     out.push(turn);

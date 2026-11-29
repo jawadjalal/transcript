@@ -201,6 +201,9 @@ export function useTranscriptList(messages: Message[], overscan = 800): UseTrans
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const rowsRef = useRef<HTMLDivElement | null>(null);
   const measured = useRef(new Map<string, number>());
+  const msgs = useRef(messages); msgs.current = messages;
+  // rows the size observer watches; reset when it disconnects, so a remount (StrictMode, Activity) observes them again
+  const watched = useRef(new WeakSet<Element>());
   const [ver, setVer] = useState(0);
   const [vp, setVp] = useState({ top: 0, h: 800 });
   const bottom = useRef(true);
@@ -238,18 +241,21 @@ export function useTranscriptList(messages: Message[], overscan = 800): UseTrans
       const hh = Math.round(e.borderBoxSize && e.borderBoxSize[0] ? e.borderBoxSize[0].blockSize : t.offsetHeight);
       const old = measured.current.get(id);
       if (old === hh) continue;
+      // before its first measurement a row stood in at its estimate, so that is what it grew or shrank from
+      const m = msgs.current[+(t.getAttribute('aria-posinset') || 0) - 1];
+      const was = old ?? (m && m.id === id ? estimate(m) : hh);
       measured.current.set(id, hh); changed = true;
-      if (!bottom.current && t.offsetTop + (old || hh) < el.scrollTop) above += hh - (old || hh);
+      if (!bottom.current && t.offsetTop + was < el.scrollTop) above += hh - was;
     }
     if (changed) { if (pin.current) el.scrollTop = el.scrollHeight; else if (above) el.scrollTop += above; setVer(v => v + 1); }
   }) : null, []);
-  useEffect(() => () => { ro && ro.disconnect(); }, [ro]);
+  useEffect(() => () => { ro && ro.disconnect(); watched.current = new WeakSet(); }, [ro]);
   useIsoLayoutEffect(() => {
     const box = rowsRef.current; if (!box) return;
     const kids = box.children, f = new Set<string>();
     for (let i = 0; i < kids.length; i++) {
-      const r = kids[i] as HTMLElement & { __ct?: 1 };
-      if (ro && !r.__ct) { r.__ct = 1; ro.observe(r); }
+      const r = kids[i] as HTMLElement;
+      if (ro && !watched.current.has(r)) { watched.current.add(r); ro.observe(r); }
       if (!r.hasAttribute('data-skim')) f.add(r.getAttribute('data-id') || '');
     }
     full.current = f;
@@ -328,9 +334,12 @@ export function useTranscriptList(messages: Message[], overscan = 800): UseTrans
  * a block that starts waiting on you, a reply that finished streaming, and tests that finished.
  * Streaming words are never announced one by one; a reply is read once, when it is complete.
  */
-export function useAnnouncements(messages: Message[], name = 'Captain'): string[] {
+/** One sentence for the live log. `id` never changes, so a list keyed by it only ever adds nodes. */
+export interface Announcement { id: number; text: string }
+export function useAnnouncements(messages: Message[], name = 'Captain'): Announcement[] {
   const seen = useRef(new Map<string, string>());
-  const [log, setLog] = useState<string[]>([]);
+  const seq = useRef(0);
+  const [log, setLog] = useState<Announcement[]>([]);
   const first = useRef(true);
   useEffect(() => {
     const out: string[] = [];
@@ -352,7 +361,7 @@ export function useAnnouncements(messages: Message[], name = 'Captain'): string[
     }
     if (seen.current.size > 2000) seen.current = new Map([...seen.current].slice(-500));
     if (first.current) { first.current = false; return; } // don't read the whole history on mount
-    if (out.length) setLog(l => [...l, ...out].slice(-8));
+    if (out.length) { const add = out.map(text => ({ id: ++seq.current, text })); setLog(l => [...l, ...add].slice(-8)); }
   }, [messages, name]);
   return log;
 }

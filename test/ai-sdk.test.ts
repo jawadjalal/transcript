@@ -93,3 +93,29 @@ describe('caching', () => {
     expect(b[0]).toBe(a[0]);
   });
 });
+
+describe('found in review', () => {
+  const freeze = <T,>(o: T): T => { if (o && typeof o === 'object') { Object.values(o).forEach(freeze); Object.freeze(o); } return o; };
+  it("never writes into useChat's messages", () => {
+    const parts = freeze([
+      { type: 'tool-swarm', toolCallId: 's', state: 'input-available', input: { lanes: [{ title: 'Routes', type: 'build', agents: 3 }] } },
+      { type: 'tool-plan', toolCallId: 'p', state: 'input-streaming', input: { steps: [{ title: 'A' }] } },
+      { type: 'tool-conflict', toolCallId: 'c', state: 'input-available', input: { a: { title: 'Left' }, b: {} } },
+    ]) as UIMessageLike['parts'];
+    const m = fromUIMessages(ui(parts), { status: 'streaming' });
+    expect((m[1] as CaptainMessage).blocks).toHaveLength(3);
+    expect((parts![0] as { input: { lanes: Array<{ agents: unknown }> } }).input.lanes[0]!.agents).toBe(3);
+  });
+  it('a stopped run stops looking busy once another turn follows', () => {
+    const msgs = ui([{ type: 'tool-swarm', toolCallId: 's', state: 'input-available', input: { lanes: [] } }]);
+    expect((fromUIMessages(msgs, { status: 'ready' })[1] as CaptainMessage).state).toBe('working');
+    const next = [...msgs, { id: 'u2', role: 'user' as const, parts: [{ type: 'text', text: 'Again.' }] }];
+    expect((fromUIMessages(next, { status: 'submitted' })[1] as CaptainMessage).state).toBe('done');
+  });
+  it('a denied or still-streaming call is not exit 0', () => {
+    const at = (p: Record<string, unknown>) => (fromUIMessages(ui([{ type: 'dynamic-tool', toolName: 'deploy', toolCallId: 'd', input: {}, ...p } as NonNullable<UIMessageLike['parts']>[number]]))[1] as CaptainMessage).blocks[0] as TerminalBlock;
+    expect(at({ state: 'output-denied' })).toMatchObject({ exit: 1, lines: ['denied'] });
+    expect(at({ state: 'output-available', preliminary: true, output: { n: 1 } }).exit).toBeNull();
+    expect(at({ state: 'output-available', output: { n: 2 } }).exit).toBe(0);
+  });
+});

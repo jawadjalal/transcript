@@ -81,7 +81,12 @@ declare function useTranscriptList(messages: Message[], overscan?: number): UseT
  * a block that starts waiting on you, a reply that finished streaming, and tests that finished.
  * Streaming words are never announced one by one; a reply is read once, when it is complete.
  */
-declare function useAnnouncements(messages: Message[], name?: string): string[];
+/** One sentence for the live log. `id` never changes, so a list keyed by it only ever adds nodes. */
+interface Announcement {
+    id: number;
+    text: string;
+}
+declare function useAnnouncements(messages: Message[], name?: string): Announcement[];
 /** Copy text to the clipboard; resolves false when the browser refuses. */
 declare function copyText(s: string): Promise<boolean>;
 

@@ -103,6 +103,8 @@ export function Viewport({ empty, className }: ViewportProps) {
   const { list, messages, name, label } = useTranscript();
   const keys = useCallback((e: RKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'PageDown' && e.key !== 'PageUp') return;
+    // fields and scrolling code keep their own paging
+    if ((e.target as HTMLElement).closest('input,textarea,select,[contenteditable]:not([contenteditable=false]),.ct-code-b,.ct-snip,.ct-term-o')) return;
     const art = (e.target as HTMLElement).closest('article');
     if (!art || !art.parentElement) return;
     let n = (e.key === 'PageDown' ? art.nextElementSibling : art.previousElementSibling) as HTMLElement | null;
@@ -148,7 +150,7 @@ export function NeedsYou({ children }: { children?: (count: number) => ReactNode
 export function Announcer() {
   const { messages, name } = useTranscript();
   const log = useAnnouncements(messages, name);
-  return <div className="ct-sr" role="log" aria-live="polite" aria-relevant="additions">{log.map((s, i) => <p key={log.length - i + ':' + s}>{s}</p>)}</div>;
+  return <div className="ct-sr" role="log" aria-live="polite" aria-relevant="additions">{log.map(a => <p key={a.id}>{a.text}</p>)}</div>;
 }
 
 /* ---------- the whole thing ---------- */

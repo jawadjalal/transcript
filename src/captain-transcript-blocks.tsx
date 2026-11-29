@@ -194,7 +194,7 @@ function PlanBody({ block: b, state: st, act }: BlockProps<PlanBlock>) {
   const start = (e: RPointerEvent, i: number) => {
     if (!live || e.button !== 0) return;
     e.preventDefault();
-    const y0 = e.clientY, hs = rows.current.map(r => r ? r.getBoundingClientRect() : ({ top: 0, height: 40 } as DOMRect));
+    const y0 = e.clientY, hs = rows.current.slice(0, steps.length).map(r => r ? r.getBoundingClientRect() : ({ top: 0, height: 40 } as DOMRect));
     let to = i;
     const mv = (ev: PointerEvent) => {
       const dy = ev.clientY - y0, mid = hs[i]!.top + hs[i]!.height / 2 + dy;
@@ -208,7 +208,9 @@ function PlanBody({ block: b, state: st, act }: BlockProps<PlanBlock>) {
     const to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : e.key === 'Home' ? 0 : e.key === 'End' ? steps.length - 1 : -2;
     if (to === -2) return;
     e.preventDefault(); e.stopPropagation();
-    refocus.current = steps[i]!.id; move(i, to);
+    // only a real move refocuses; a stray flag would steal focus from the next new step's input
+    if (to >= 0 && to < steps.length && to !== i) refocus.current = steps[i]!.id;
+    move(i, to);
   };
   useEffect(() => {
     if (!refocus.current) return;
@@ -593,9 +595,9 @@ export const BlockView = memo(function BlockView({ block: b, turn }: { block: Bl
   if (!Body) return null;
   const tools = (
     <>
-      <button type="button" className="ct-ib" data-tip={ok === 'c' ? 'Copied' : 'Copy'} aria-label={ok === 'c' ? 'Copied' : 'Copy'} onClick={() => { copyText(toText(b)); flash('c'); }}><Icon i={ok === 'c' ? 'check' : 'copy'} /></button>
+      <button type="button" className="ct-ib" data-tip={ok === 'c' ? 'Copied' : 'Copy'} aria-label={ok === 'c' ? 'Copied' : 'Copy'} onClick={() => { copyText(toText(b)).then(ok => ok && flash('c')); }}><Icon i={ok === 'c' ? 'check' : 'copy'} /></button>
       <button type="button" className="ct-ib" data-tip={ok === 'l' ? 'Link copied' : 'Copy link'} aria-label={ok === 'l' ? 'Link copied' : 'Copy link'}
-        onClick={() => { const u = location.href.split('#')[0] + '#ct-' + b.id; copyText(u); try { history.replaceState(null, '', '#ct-' + b.id); } catch { /* sandboxed */ } flash('l'); ctx.onLink && ctx.onLink(b.id); }}><Icon i={ok === 'l' ? 'check' : 'link'} /></button>
+        onClick={() => { const u = location.href.split('#')[0] + '#ct-' + b.id; copyText(u).then(ok => ok && flash('l')); try { history.replaceState(null, '', '#ct-' + b.id); } catch { /* sandboxed */ } ctx.onLink && ctx.onLink(b.id); }}><Icon i={ok === 'l' ? 'check' : 'link'} /></button>
     </>
   );
   const keys = (e: RKeyboardEvent<HTMLDivElement>) => {

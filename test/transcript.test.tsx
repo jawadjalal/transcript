@@ -141,6 +141,25 @@ describe('streaming and announcements', () => {
     rerender(<CaptainTranscript messages={fixture('choice', 'waiting')} />);
     expect(screen.getByRole('log').textContent).toMatch(/Who gets passkeys first\?/);
   });
+  it('adds to the log without re-mounting earlier lines', () => {
+    const base: Message[] = [{ id: 'y', role: 'you', text: 'Hi' }];
+    const turn = (state: State, text = 'Done.'): Message => ({ id: 'c', role: 'captain', state, blocks: [{ id: 't', type: 'text', text, streaming: false }] });
+    const { rerender } = render(<CaptainTranscript messages={base} />);
+    rerender(<CaptainTranscript messages={[...base, turn('working', 'One.')]} />);
+    const first = screen.getByRole('log').querySelector('p');
+    expect(first).not.toBeNull();
+    rerender(<CaptainTranscript messages={[...base, { id: 'c', role: 'captain', state: 'reviewing', blocks: [{ id: 't2', type: 'text', text: 'Two.', streaming: false }] }]} />);
+    expect(screen.getByRole('log').querySelectorAll('p').length).toBeGreaterThan(1);
+    expect(screen.getByRole('log').querySelector('p')).toBe(first);
+  });
+  it('PageDown inside a code region leaves the page alone', () => {
+    const { container } = render(<div style={{ height: 800 }}><CaptainTranscript messages={fixture('diff', 'done')} /></div>);
+    const code = container.querySelector<HTMLElement>('.ct-code-b')!;
+    code.focus();
+    const ev = fireEvent.keyDown(code, { key: 'PageDown' });
+    expect(ev).toBe(true); // not prevented
+    expect(document.activeElement).toBe(code);
+  });
   it('does not read the history on mount', () => {
     render(<CaptainTranscript messages={gallery()} />);
     expect(screen.getByRole('log').textContent).toBe('');
