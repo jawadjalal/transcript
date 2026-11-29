@@ -269,7 +269,9 @@ export function useTranscriptList(messages: Message[], overscan = 800): UseTrans
     bottom.current = atB;
     setAway(!atB);
     if (atB) seenN.current = Infinity;
-    setVp(v => (Math.abs(v.top - el.scrollTop) < 1 && v.h === el.clientHeight) ? v : { top: el.scrollTop, h: el.clientHeight });
+    // never more than the window: an unstyled or unbounded scroller reports the whole thread's height
+    const h = DOM && innerHeight > 0 ? Math.min(el.clientHeight, innerHeight) : el.clientHeight;
+    setVp(v => (Math.abs(v.top - el.scrollTop) < 1 && v.h === h) ? v : { top: el.scrollTop, h });
   }, []);
   useIsoLayoutEffect(() => {
     const el = scrollRef.current; if (!el) return;

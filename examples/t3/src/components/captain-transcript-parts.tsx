@@ -51,9 +51,10 @@ export const Root = forwardRef<TranscriptHandle, RootProps>(function Root(props,
   const [own, setOwn] = useState<Message[]>(() => defaultMessages || []);
   const messages = controlled || own;
   const msgRef = useRef(messages); msgRef.current = messages;
-  const list = useTranscriptList(messages, overscan);
+  // styles go in before the list measures its scroller: unstyled, the scroller is as tall as the whole thread
   const box = useRef<HTMLDivElement>(null);
   useStyles(injectStyles, box);
+  const list = useTranscriptList(messages, overscan);
 
   const cb = useRef(onAction); cb.current = onAction;
   const ctx = useMemo<TranscriptContextValue>(() => ({ act: (e: ActionEvent) => cb.current && cb.current(e), onLink, blocks, name }), [onLink, blocks, name]);

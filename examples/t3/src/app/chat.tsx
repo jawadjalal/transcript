@@ -23,7 +23,7 @@ export function Chat({ live }: { live: boolean }) {
       <header className="captain-top">
         <CaptainMark s={24} />
         <b>Captain</b>
-        <span>{live ? "Morph, streaming" : "Scripted model, no key set"}</span>
+        <span className="captain-status">{live ? "Morph, streaming" : "Scripted model, no key set"}</span>
       </header>
       <div className="captain-thread">
         <CaptainTranscript

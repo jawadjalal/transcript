@@ -3,7 +3,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { CaptainTranscript, Transcript } from '../src/captain-transcript';
 import type { ActionEvent, Message, State, TranscriptHandle, BlockProps } from '../src/captain-transcript';
-import { fixture, gallery, block, BLOCK_TYPES } from '../src/captain-transcript-fixtures';
+import { fixture, gallery, block, bigThread, BLOCK_TYPES } from '../src/captain-transcript-fixtures';
 
 const STATES: State[] = ['thinking', 'planning', 'delegating', 'working', 'waiting', 'reviewing', 'done'];
 const AXE = { rules: { 'color-contrast': { enabled: false } } }; // jsdom has no layout; e2e checks contrast in Chromium
@@ -204,5 +204,18 @@ describe('custom blocks and parts', () => {
     render(<><CaptainTranscript messages={[]} /><CaptainTranscript messages={[]} /></>);
     expect(document.querySelectorAll('#captain-transcript-css')).toHaveLength(1);
     expect(document.querySelectorAll('#captain-tokens-css')).toHaveLength(1);
+  });
+});
+
+describe('a long thread', () => {
+  it('mounts a window of rows even when the scroller reports the whole thread height', () => {
+    // regression: measured before its CSS landed, the scroller was 3.9M px tall and all 10,000 rows mounted (32 s to settle)
+    const d = Object.getOwnPropertyDescriptor(Element.prototype, 'clientHeight')!;
+    Object.defineProperty(Element.prototype, 'clientHeight', { configurable: true, get() { return 4_000_000; } });
+    try {
+      const { container, unmount } = render(<CaptainTranscript messages={bigThread(3000)} />);
+      expect(container.querySelectorAll('.ct-row').length).toBeLessThan(60);
+      unmount();
+    } finally { Object.defineProperty(Element.prototype, 'clientHeight', d); }
   });
 });

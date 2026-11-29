@@ -177,39 +177,68 @@ sim.subscribe(setMessages); sim.start(); // pass onAction={e => sim.act(e)} to a
 | ↑ ↓ on a step's handle | Reorder a plan |
 | PageDown, PageUp | Next or previous message |
 
+## On create-t3-app
+
+[`examples/t3`](examples/t3) is a fresh create-t3-app (Next.js 15 App Router, Tailwind v4) with the transcript added from the shadcn registry and a Captain chat on the Vercel AI SDK. With `MORPH_API_KEY` set the Captain is a real model; without it, a scripted model plays the same run through the real `streamText` tool loop.
+
+![The T3 example: the plan approved, the swarm finished, the tests and the reply](media/t3-example.jpg)
+
+Measured on a 2 vCPU Linux box, 29 Nov 2026:
+
+- **Clean clone to a working chat: 50 s.** Clone 0.7 s, `npm ci` with an empty cache 22.6 s, `npm run dev` serving 10.2 s, then a full run with the plan approved to the final reply 15.8 s.
+- **A new app from nothing: 100 s.** `create-t3-app` 28.8 s, `shadcn init` 23.9 s, `shadcn add` 3.5 s, `npm i ai` 3.2 s, four files copied in, dev serving, then the chat. `tsc` is clean under T3's settings.
+- **With Morph:** a real five-step plan, approved, a swarm of ten agents, tests and the reply in 11.5 to 15 s, with no console errors.
+- `next build`: the page is 76.3 kB, 179 kB first load.
+
+## Tested
+
+- **148 unit tests** (Vitest, jsdom): every block in every state, axe on each, actions, announcements, controlled and uncontrolled, custom blocks, the AI SDK adapter, the list maths.
+- **17 end-to-end tests** (Playwright, Chromium), with **zero axe violations** (WCAG 2.0, 2.1, 2.2 A and AA, and best practice) on: the gallery in light and dark, every block waiting in light and dark, every block working, reviewing and delegating, right to left, and a live run mid-swarm and at the end. They also drive the plan from the keyboard and by dragging, the before and after slider, jump to latest, reduced motion and the dark tokens.
+- **CI** runs on every push and pull request: the token check against composer, typecheck, unit tests, build (and that the committed `dist` matches it), the size budget, the registry build (and that `r/` matches it), the end-to-end tests, and a `next build` of the T3 example.
+
 ## Performance, measured
 
-Measured on 29 Nov 2026 in headless Chromium on a 2 vCPU Linux box with no GPU, so everything is drawn in software. Each run is 10 seconds of real time against the deployed `perf.html`, which renders `bigThread(n)`: every kind of block, finished, about 334 px per message. The script is `demo/perf.mjs`.
+Measured on 29 Nov 2026 in headless Chromium on a 2 vCPU Linux box with no GPU, so everything is drawn in software. Each run is 10 seconds of real time against `perf.html`, which renders `bigThread(n)` from the built `dist`: every kind of block, finished. The script is `demo/perf.mjs`.
 
 | 10,000 messages | fps | p95 frame | Frames over 20 ms | Rows in the DOM |
 |---|---|---|---|---|
-| Empty page (the box's ceiling) | 60.3 | 16.8 ms | 0 of 603 | |
-| Still | 60.2 | 16.7 ms | 0 of 602 | 3 |
-| Reading scroll, 40 px a frame | 60.0 | 16.8 ms | 2 of 600 | up to 11 |
-| Fast wheel, 200 px a frame | 59.0 | 16.8 ms | 11 of 590 | up to 13 |
+| Empty page (the box's ceiling) | 60.2 | 16.7 ms | 0 of 602 | |
+| Still | 60.2 | 16.8 ms | 0 of 602 | 3 |
+| Reading scroll, 40 px a frame | 60.2 | 16.8 ms | 0 of 602 | up to 11 |
+| Fast wheel, 200 px a frame | 60.0 | 16.8 ms | 2 of 600 | up to 13 |
 | Fling, 2,400 px a frame | 60.2 | 16.7 ms | 0 of 602 | up to 14 |
-| A random jump every 100 ms | 60.2 | 16.8 ms | 0 of 602 | up to 14 |
-| The live run streaming in under 10,000 messages | 60.0 | 16.8 ms | 1 of 600 | 4 |
+| A random jump every 100 ms | 60.1 | 16.7 ms | 1 of 601 | up to 17 |
+| The live run streaming in under 10,000 messages | 59.8 | 16.7 ms | 2 of 598 | 4 |
 
-- **10,000 messages** build in 27 to 57 ms and mount in 114 to 202 ms. The thread is 3.3 million px tall, with about 500 to 900 DOM nodes.
-- **Flings and jumps:** rows that weren't on screen mount as light skeletons while you fling or jump, and become full rows 140 ms after you stop. That is how the fling and jump runs hold 60 fps; without it the same fling ran at 33.7 fps and the jumps at 38.6. Rows that were already drawn stay full.
+- **No long tasks** in any run. 10,000 messages build in 30 to 56 ms and mount in 127 to 233 ms; the first frame is drawn about 0.3 s after load. The thread is 3.3 million px tall, with 40 to 1,300 DOM nodes.
+- **Flings and jumps:** rows that weren't on screen mount as light skeletons while you fling or jump, and become full rows 140 ms after you stop. Rows that were already drawn stay full.
 - **Animation only where it's new:** only messages that arrive at the end of the thread animate in. Rows that scroll into view don't.
-- **100,000 messages:** a fast wheel runs at 54.6 fps and a fling at 60.2. But the thread reaches Chromium's limit for one element's height, 33,554,432 px (its measured height was clamped at exactly that), so the last messages can't be scrolled to. 10,000 is the size this is built and measured for.
+- **100,000 messages:** a fast wheel runs at 57.8 fps and a fling at 60.0. But the thread reaches Chromium's limit for one element's height, 33,554,432 px, so the last messages can't be scrolled to. 10,000 is the size this is built and measured for.
+- **A bug these numbers caught:** the TypeScript port measured the scroller before its injected CSS landed, saw a box as tall as the whole thread, and mounted all 10,000 rows once: 32 s before the first frame. The viewport is now never taken as taller than the window, and a unit test fakes an unbounded scroller to keep it that way.
 
-**Every fixture:** `demo/fixtures-check.mjs` opened all 14 blocks in all 7 states, in light and in dark (196 pages), and each one rendered with no errors.
+## Size
 
-**The export builds:** the playground's React code, both the live run and a single fixture, was put in a fresh Vite React TypeScript app installed from GitHub. `tsc -b` and `vite build` pass with React 19.3.1 and with React 18.3.1 (`demo/export-check.sh`).
+Built with tsup, ES modules only, React the only import.
 
-**Size:** `captain-transcript.js` is 80 KB of source, 64 KB minified (esbuild), **20.1 KB gzipped** and 18.3 KB with brotli. That includes the CSS, the pixel icons, the syntax colouring and the list virtualisation. Its only import is React (18 or 19). The fixtures are a separate 7.8 KB gzipped file.
+| File | Minified | gzip | brotli |
+|---|---|---|---|
+| `dist/index.js`, everything: all blocks, the CSS, the tokens, the pixel marks, syntax colour and the virtual list | 94 KB | 26.0 KB | 23.2 KB |
+| `dist/headless.js`, the core with no styles | 18 KB | 6.7 KB | 6.2 KB |
+| `dist/ai-sdk.js`, the adapter | 4.3 KB | 1.8 KB | 1.7 KB |
+| `dist/fixtures.js`, demo data | 22 KB | 8.1 KB | 7.2 KB |
+| `dist/styles.css`, if you'd rather link the CSS | 43 KB | 8.0 KB | 7.0 KB |
+
+CI fails a pull request that grows past the budgets (size-limit, brotli, tree-shaken): 26 kB for the whole transcript (now 23.1), 4 kB for the headless hooks (3.6) and 2 kB for the adapter (1.6).
 
 ## Not done yet
 
-- **Real agents.** All data here is a scripted simulation. Connecting a real Captain's event stream is up to you: messages and blocks are plain objects.
+- **npm.** It installs through the shadcn registry or from GitHub. It isn't published to npm yet; the changeset for 1.0.0 is ready.
+- **Real agents in the example.** In `examples/t3` the model, the streaming, the tool calls and your approvals are real; the agents the swarm runs and the test results are made-up progress from the tools.
 - **About 100,000 messages or more in one list.** Past that, the browser's element-height limit cuts off the end. Paging older history out would fix it; that isn't built.
-- **A phone measurement.** The layout folds at 560px (tree above code, conflict sides stacked, lanes wrapping), but it was only checked in a desktop browser.
+- **A phone.** The layout folds at 560px (tree above code, conflict sides stacked, lanes wrapping), and the tests run at desktop size. It hasn't been tried on a real phone or with a phone screen reader.
+- **Screen readers by hand.** axe passes and the log and feed are wired to the ARIA patterns, but nobody has listened to a run with VoiceOver or NVDA yet.
 - **Syntax colour is a small tokenizer**, not a grammar. It covers TS, TSX, JS, CSS, JSON and shell well enough for diffs. Pass pre-coloured code if you need more.
-- **Keyboard:** waiting blocks take digits and Enter, and the slider takes arrows. Moving between blocks with the arrow keys isn't built.
-- **npm.** It installs from GitHub, like composer and the sidebar.
+- **Firefox and Safari** aren't in the end-to-end run; it is Chromium only.
 
 ## License
 

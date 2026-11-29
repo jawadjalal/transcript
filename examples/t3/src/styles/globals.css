@@ -136,9 +136,9 @@
 :root { --captain-font: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; }
 html, body { height: 100%; }
 .captain-page { display: grid; grid-template-rows: auto 1fr auto; height: 100dvh; background: var(--captain-ground); color: var(--captain-ink); font-family: var(--captain-font); }
-.captain-top { display: flex; justify-content: flex-start; justify-self: stretch; align-items: center; gap: 8px; height: 56px; padding: 0 24px; font-size: 14px; }
+.captain-top { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 24px; font-size: 14px; }
 .captain-top b { font-weight: 500; }
-.captain-top span { margin-inline-start: auto; color: var(--captain-ink-2); font-size: 12px; }
+.captain-top .captain-status { margin-inline-start: auto; color: var(--captain-ink-2); font-size: 12px; }
 .captain-thread { min-height: 0; }
 .captain-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; }
 .captain-empty button, .captain-ask button { height: 32px; padding: 0 12px; border-radius: 6px; background: var(--captain-primary); color: var(--captain-primary-ink); font-size: 14px; }
