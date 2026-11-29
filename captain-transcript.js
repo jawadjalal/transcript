@@ -586,12 +586,15 @@ function captain(m, name) {
     !live && m.ms != null && h('div', { className: 'ct-ev' }, [`Worked for ${dur(m.ms)}`, m.agents ? plural(m.agents, 'agent') : '', m.cost != null ? money(m.cost) : ''].filter(Boolean).join(' · ')));
 }
 function event(m) { return h('div', { className: cx('ct-ev', m.tone) }, m.tone === 'bad' && h(Ic, { i: 'x', s: 12 }), m.text); }
-const Row = memo(function Row({ m, name }) {
-  return h('div', { className: 'ct-row', 'data-role': m.role, 'data-id': m.id }, m.role === 'you' ? you(m) : m.role === 'captain' ? captain(m, name) : event(m));
+const Row = memo(function Row({ m, name, fresh, skim, hh }) {
+  if (skim) return h('div', { className: 'ct-row ct-skim', 'data-id': m.id, 'data-skim': 1, style: { height: hh } }, h('i'), h('i'), h('i'));
+  return h('div', { className: cx('ct-row', fresh && 'new'), 'data-role': m.role, 'data-id': m.id }, m.role === 'you' ? you(m) : m.role === 'captain' ? captain(m, name) : event(m));
 });
 
 /* ---------- the list: only what is on screen is in the DOM ---------- */
-const EST = m => m.role === 'you' ? 64 : m.role === 'captain' ? 72 + (m.blocks || []).reduce((n, b) => n + ({ text: 64, thinking: 36, plan: 260, swarm: 220, diff: 420, files: 180, terminal: 200, preview: 460, tests: 180, timeline: 220, conflict: 280, choice: 220, cost: 160, diagram: 300 }[b.type] || 120), 0) : 40;
+const ESTC = new WeakMap();
+const EST = m => { let v = ESTC.get(m); if (v == null) ESTC.set(m, v = EST0(m)); return v; };
+const EST0 = m => m.role === 'you' ? 64 : m.role === 'captain' ? 72 + (m.blocks || []).reduce((n, b) => n + ({ text: 64, thinking: 36, plan: 260, swarm: 220, diff: 420, files: 180, terminal: 200, preview: 460, tests: 180, timeline: 220, conflict: 280, choice: 220, cost: 160, diagram: 300 }[b.type] || 120), 0) : 40;
 function waitingIn(messages) {
   const w = [];
   for (let i = messages.length - 1; i >= 0 && w.length < 50; i--) {
@@ -616,6 +619,17 @@ export const CaptainTranscript = forwardRef(function CaptainTranscript(props, re
   const bottom = useRef(true);
   const [away, setAway] = useState(false);
   const seenN = useRef(messages.length);
+  const lastTop = useRef(0), skimRef = useRef(false), skimT = useRef(0), full = useRef(new Set());
+  const [skim, setSkim] = useState(false);
+  useEffect(() => () => clearTimeout(skimT.current), []);
+  // rows that arrive at the end of the thread animate in; rows that scroll into view do not
+  const fresh = useRef(new Set()), prevM = useRef(null);
+  if (prevM.current !== messages) {
+    const p = prevM.current;
+    if (p && p.length && messages.length > p.length && messages[0] && p[0] && messages[0].id === p[0].id) { for (let i = p.length; i < messages.length; i++) fresh.current.add(messages[i].id); if (fresh.current.size > 400) fresh.current = new Set([...fresh.current].slice(-200)); }
+    else if (!p || !messages[0] || !p[0] || messages[0].id !== p[0].id) fresh.current = new Set();
+    prevM.current = messages;
+  }
 
   // offsets: one pass over the list, O(n), measured heights where known and estimates elsewhere
   const off = useMemo(() => {
@@ -633,6 +647,7 @@ export const CaptainTranscript = forwardRef(function CaptainTranscript(props, re
     const el = sc.current; if (!el) return;
     for (const e of es) {
       if (!e.target.isConnected) { ro.unobserve(e.target); continue; }
+      if (e.target.hasAttribute('data-skim')) continue;
       const id = e.target.getAttribute('data-id'), hh = Math.round(e.borderBoxSize ? e.borderBoxSize[0].blockSize : e.target.offsetHeight);
       const old = hs.current.get(id);
       if (old === hh) continue;
@@ -647,10 +662,14 @@ export const CaptainTranscript = forwardRef(function CaptainTranscript(props, re
     if (!ro || !inner.current) return;
     const rows = inner.current.children;
     for (const r of rows) if (!r.__ct) { r.__ct = 1; ro.observe(r); }
+    full.current = new Set(); for (const r of rows) if (!r.hasAttribute('data-skim')) full.current.add(r.getAttribute('data-id'));
   });
 
   const onScroll = useCallback(() => {
     const el = sc.current; if (!el) return;
+    const jump = Math.abs(el.scrollTop - lastTop.current) > el.clientHeight;
+    lastTop.current = el.scrollTop;
+    if (jump) { if (!skimRef.current) { skimRef.current = true; setSkim(true); } clearTimeout(skimT.current); skimT.current = setTimeout(() => { skimRef.current = false; setSkim(false); }, 140); }
     const atB = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
     bottom.current = atB;
     setAway(!atB);
@@ -667,7 +686,7 @@ export const CaptainTranscript = forwardRef(function CaptainTranscript(props, re
   // follow the newest message while the reader is at the bottom
   useLE(() => { const el = sc.current; if (el && bottom.current) { el.scrollTop = el.scrollHeight; } }, [messages, ver]);
   if (bottom.current) seenN.current = messages.length;
-  const fresh = Math.max(0, messages.length - Math.min(seenN.current, messages.length));
+  const unseen = Math.max(0, messages.length - Math.min(seenN.current, messages.length));
 
   const toIndex = useCallback((i, blockId, smooth) => {
     const el = sc.current; if (!el) return;
@@ -690,10 +709,10 @@ export const CaptainTranscript = forwardRef(function CaptainTranscript(props, re
       h('div', { className: 'ct-sc', ref: sc, onScroll, role: 'log', 'aria-live': 'polite', 'aria-relevant': 'additions' },
         messages.length === 0 && (empty || h('div', { className: 'ct-empty' }, h(CapMark, { s: 48 }), h('span', null, `Tell the ${name} what to build.`))),
         h('div', { className: 'ct-in', style: { paddingTop: off[a], paddingBottom: total - off[z] } },
-          h('div', { ref: inner, className: 'ct-rows' }, messages.slice(a, z).map(m => h(Row, { key: m.id, m, name }))))),
+          h('div', { ref: inner, className: 'ct-rows' }, messages.slice(a, z).map(m => { const sk = skim && !full.current.has(m.id); return h(Row, { key: m.id, m, name, fresh: fresh.current.has(m.id), skim: sk, hh: sk ? (hs.current.get(m.id) || EST(m)) : undefined }); })))),
       h('div', { className: 'ct-float' },
         waitBelow.length > 0 && h('button', { className: 'ct-chip acc', type: 'button', onClick: () => { const [i, id] = waitBelow[waitBelow.length - 1]; toIndex(i, id, true); } }, h(StateGlyph, { s: 'waiting' }), `${waitBelow.length} needs you`),
-        away && h('button', { className: 'ct-chip', type: 'button', onClick: () => toEnd(true) }, h(Ic, { i: 'down', s: 12 }), fresh > 0 ? `${fresh} new` : 'Jump to latest'))));
+        away && h('button', { className: 'ct-chip', type: 'button', onClick: () => toEnd(true) }, h(Ic, { i: 'down', s: 12 }), unseen > 0 ? `${unseen} new` : 'Jump to latest'))));
 });
 
 /* ---------- css ---------- */
@@ -771,7 +790,9 @@ button.ct-think-h:hover{color:var(--ink)}
 .ct-chev.open{transform:none}
 
 /* block shell */
-.ct-blk{position:relative;border-radius:10px;animation:ct-in .32s cubic-bezier(.3,.8,.2,1) both}
+.ct-blk{position:relative;border-radius:10px}
+.new .ct-blk{animation:ct-in .32s cubic-bezier(.3,.8,.2,1) both}
+.ct-skim{display:flex;flex-direction:column;gap:12px;padding-top:24px;overflow:hidden}.ct-skim i{display:block;height:12px;border-radius:3px;background:var(--wl);width:60%}.ct-skim i:nth-child(2){width:84%}.ct-skim i:nth-child(3){width:40%}
 @keyframes ct-in{from{opacity:0;transform:translateY(4px)}}
 .ct-blk.ct-hit{animation:ct-hit 1.6s ease-out}
 @keyframes ct-hit{0%,30%{box-shadow:0 0 0 4px color-mix(in oklab,var(--a) 22%,transparent)}}
@@ -824,7 +845,8 @@ button.ct-think-h:hover{color:var(--ink)}
 /* plan */
 .ct-plan{border-radius:10px;background:var(--card);box-shadow:var(--sh);padding:4px}
 .ct-plan-l{display:flex;flex-direction:column}
-.ct-step{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 8px;border-radius:6px;background:var(--card);transition:transform .22s cubic-bezier(.3,.8,.2,1),box-shadow .2s,background .15s;animation:ct-in .32s var(--d) cubic-bezier(.3,.8,.2,1) both}
+.ct-step{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 8px;border-radius:6px;background:var(--card);transition:transform .22s cubic-bezier(.3,.8,.2,1),box-shadow .2s,background .15s}
+.new .ct-step{animation:ct-in .32s var(--d) cubic-bezier(.3,.8,.2,1) both}
 .dragging .ct-step{transition:transform .22s cubic-bezier(.3,.8,.2,1)}
 .ct-step.lift{z-index:2;transition:none;box-shadow:0 0 0 .5px var(--ln),0 12px 28px -8px rgba(0,0,0,.25);cursor:grabbing}
 .ct-plan.live .ct-step:hover{background:var(--hv)}
@@ -930,7 +952,7 @@ button.ct-tr:hover{background:var(--hv);color:var(--ink)}
 .ct-big span{color:var(--i2)}
 .ct-tests{display:flex;flex-direction:column;gap:12px}
 .ct-strip{display:flex;flex-wrap:wrap;gap:2px}
-.ct-strip i{width:8px;height:8px;border-radius:2px;background:var(--g);opacity:.85;animation:ct-in .2s both}
+.ct-strip i{width:8px;height:8px;border-radius:2px;background:var(--g);opacity:.85;transition:background .2s}
 .ct-strip i.f{background:var(--r);opacity:1}.ct-strip i.s{background:var(--i3);opacity:.5}.ct-strip i.r{background:var(--wl);box-shadow:var(--ws);opacity:1}
 .ct-fail{padding:8px 12px;border-radius:8px;background:var(--ra)}
 .ct-fail-t{display:flex;align-items:center;gap:8px;color:var(--r)}
@@ -943,7 +965,8 @@ button.ct-tr:hover{background:var(--hv);color:var(--ink)}
 .ct-tl-r{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:12px;height:28px}
 .ct-tl-a{display:inline-flex;align-items:center;gap:8px;color:var(--i2);font-size:12px;white-space:nowrap;overflow:hidden}
 .ct-tl-t{position:relative;display:block;height:100%}
-.ct-tl-t i{position:absolute;top:8px;height:12px;border-radius:3px;background:var(--h);opacity:.85;transform-origin:left;animation:ct-grow .6s var(--d) cubic-bezier(.3,.8,.2,1) both}
+.ct-tl-t i{position:absolute;top:8px;height:12px;border-radius:3px;background:var(--h);opacity:.85;transform-origin:left}
+.new .ct-tl-t i{animation:ct-grow .6s var(--d) cubic-bezier(.3,.8,.2,1) both}
 .ct-tl-t i.failed{background:var(--r)}.ct-tl-t i.waiting{background:var(--at)}.ct-tl-t i.idle{opacity:.25}
 @keyframes ct-grow{from{transform:scaleX(0)}}
 .ct-tl-r.ax{height:20px}
@@ -975,7 +998,8 @@ button.ct-tr:hover{background:var(--hv);color:var(--ink)}
 .ct-cost{display:flex;flex-direction:column;gap:12px}
 .ct-track{height:8px;border-radius:4px;background:var(--wl);box-shadow:var(--ws);overflow:hidden}
 .ct-bar{display:flex;gap:2px;height:100%}
-.ct-bar i{height:100%;background:var(--h);transform-origin:left;animation:ct-grow .7s cubic-bezier(.3,.8,.2,1) both}
+.ct-bar i{height:100%;background:var(--h);transform-origin:left}
+.new .ct-bar i{animation:ct-grow .7s cubic-bezier(.3,.8,.2,1) both}
 .ct-legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--i2);font-size:12px}
 .ct-legend>span{display:inline-flex;align-items:center;gap:4px}
 .ct-legend .ct-dim{margin-left:4px}
