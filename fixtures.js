@@ -176,8 +176,8 @@ export const CHOICE = { question: 'Who gets passkeys first?', options: [
 ] };
 export const COST = { spent: 3.84, cap: 20, tokens: 1.9e6, agents: 14, items: [{ type: 'build', cost: 1.42 }, { type: 'tests', cost: .86 }, { type: 'design', cost: .58 }, { type: 'review', cost: .41 }, { type: 'research', cost: .34 }, { type: 'security', cost: .23 }] };
 export const COST_NEAR = { ...COST, spent: 17.2, cap: 20 };
-export const DIAGRAM = { h: 200, nodes: [
-  { id: 'you', label: 'You', x: 11, y: 24, kind: 'you' }, { id: 'page', label: 'Sign-in page', x: 37, y: 24 }, { id: 'opt', label: 'passkey/options', x: 63, y: 24, kind: 'new' }, { id: 'dev', label: 'This device', x: 89, y: 24 },
+export const DIAGRAM = { h: 220, nodes: [
+  { id: 'you', label: 'You', x: 11, y: 24, kind: 'you' }, { id: 'page', label: 'Sign-in page', x: 37, y: 24 }, { id: 'opt', label: 'passkey/options', x: 63, y: 24, kind: 'new' }, { id: 'dev', label: 'This device', x: 89, y: 50 },
   { id: 'ver', label: 'passkey/verify', x: 63, y: 76, kind: 'new' }, { id: 'ses', label: 'Session', x: 37, y: 76 }, { id: 'home', label: '?next or /home', x: 11, y: 76 },
 ], edges: [
   { from: 'you', to: 'page' }, { from: 'page', to: 'opt', hot: 1, label: 'email' }, { from: 'opt', to: 'dev', hot: 1, label: 'challenge' },

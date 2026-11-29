@@ -480,7 +480,7 @@ function CostBlock({ b, st, act }) {
 
 /* a small diagram: nodes on a 0-100 grid, curved edges that flow while the Captain works */
 function DiagramBlock({ b, st, act }) {
-  const nodes = b.nodes || [], edges = b.edges || [], W = 640, H = b.h || 220;
+  const nodes = b.nodes || [], edges = b.edges || [], W = 720, H = b.h || 220, NW = 60;
   const at = Object.fromEntries(nodes.map(n => [n.id, [n.x / 100 * W, n.y / 100 * H]]));
   return h(Fragment, null,
     h('div', { className: 'ct-dia' }, h('svg', { viewBox: `0 0 ${W} ${H}`, className: cx(st !== 'done' && 'flow') },
@@ -489,10 +489,10 @@ function DiagramBlock({ b, st, act }) {
         const [x1, y1] = at[e.from] || [0, 0], [x2, y2] = at[e.to] || [0, 0], v = Math.abs(y2 - y1) > Math.abs(x2 - x1);
         let d, lx, ly, anchor = 'middle';
         if (v) { const sy = y2 > y1 ? 1 : -1, a1 = y1 + sy * 18, a2 = y2 - sy * 20; d = `M${x1} ${a1}C${x1} ${(a1 + a2) / 2} ${x2} ${(a1 + a2) / 2} ${x2} ${a2}`; lx = (x1 + x2) / 2 + 10; ly = (y1 + y2) / 2 + 4; anchor = 'start'; }
-        else { const sx = x2 > x1 ? 1 : -1, a1 = x1 + sx * 64, a2 = x2 - sx * 66; d = Math.abs(y1 - y2) < 4 ? `M${a1} ${y1}L${a2} ${y2}` : `M${a1} ${y1}C${(a1 + a2) / 2} ${y1} ${(a1 + a2) / 2} ${y2} ${a2} ${y2}`; lx = (a1 + a2) / 2; ly = Math.min(y1, y2) - 8; }
+        else { const sx = x2 > x1 ? 1 : -1, a1 = x1 + sx * NW, a2 = x2 - sx * (NW + 2), flat = Math.abs(y1 - y2) < 4; d = flat ? `M${a1} ${y1}L${a2} ${y2}` : `M${a1} ${y1}C${(a1 + a2) / 2} ${y1} ${(a1 + a2) / 2} ${y2} ${a2} ${y2}`; lx = (a1 + a2) / 2 + (flat ? 0 : sx * 8); ly = flat ? y1 - 8 : (y1 + y2) / 2 + 4; anchor = flat ? 'middle' : sx > 0 ? 'start' : 'end'; }
         return h('g', { key: i }, h('path', { d, className: cx('ct-e', e.hot && 'hot'), markerEnd: 'url(#ct-ah)' }), e.label && h('text', { x: lx, y: ly, className: 'ct-el', textAnchor: anchor }, e.label));
       }),
-      nodes.map(n => { const [x, y] = at[n.id]; return h('g', { key: n.id, className: cx('ct-n', n.kind), transform: `translate(${x - 64} ${y - 18})` }, h('rect', { width: 128, height: 36, rx: 4 }), h('text', { x: 64, y: 22 }, n.label)); }))),
+      nodes.map(n => { const [x, y] = at[n.id]; return h('g', { key: n.id, className: cx('ct-n', n.kind), transform: `translate(${x - NW} ${y - 18})` }, h('rect', { width: NW * 2, height: 36, rx: 4 }), h('text', { x: NW, y: 22 }, n.label)); }))),
     st === 'waiting' && h('div', { className: 'ct-acts' }, h(Btn, { kind: 'ink', k: '↵', onClick: () => act('approve') }, 'This is right'), h(Btn, { onClick: () => act('changes') }, 'Change it')));
 }
 
@@ -1025,7 +1025,7 @@ button.ct-tr:hover{background:var(--hv);color:var(--ink)}
 .ct-chip.acc{color:var(--at)}
 
 /* tooltips */
-.ct [data-tip]{position:relative}
+:where(.ct [data-tip]){position:relative}
 .ct [data-tip]:hover::after{content:attr(data-tip);position:absolute;z-index:40;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);pointer-events:none;white-space:nowrap;padding:4px 8px;border-radius:6px;background:var(--tip);color:#fff;font:400 12px/16px var(--ct-font,Inter,ui-sans-serif,system-ui,sans-serif);letter-spacing:0;animation:ct-tip .14s .3s both}
 @keyframes ct-tip{from{opacity:0}}
 
