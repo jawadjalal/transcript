@@ -232,13 +232,13 @@ const Btn = ({ kind, onClick, children, k, tip, disabled }) => h('button', { cla
 /* ---------- blocks ---------- */
 function TextBlock({ b }) { return h('div', { className: 'ct-prose' }, h(Prose, { text: b.text, streaming: b.streaming })); }
 
-function ThinkingBlock({ b, st }) {
+function ThinkingBlock({ b, st, turn }) {
   const [open, setOpen] = useState(false);
   const live = st !== 'done';
   const tail = useRef(null);
   useLE(() => { if (live && tail.current) tail.current.scrollTop = tail.current.scrollHeight; });
   if (live) return h('div', { className: 'ct-think live' },
-    h('div', { className: 'ct-think-h' }, h(StateGlyph, { s: 'thinking' }), h('span', null, 'Thinking'), b.since && h(Since, { at: b.since })),
+    turn !== 'thinking' && h('div', { className: 'ct-think-h' }, h(StateGlyph, { s: 'thinking' }), h('span', null, 'Thinking'), b.since && h(Since, { at: b.since })),
     h('div', { className: 'ct-think-t', ref: tail }, h(Prose, { text: b.text, streaming: true })));
   return h('div', { className: 'ct-think' },
     h('button', { className: 'ct-think-h', onClick: () => setOpen(!open), 'aria-expanded': open, type: 'button' }, h('span', null, `Thought for ${dur(b.ms || 0)}`), h('span', { className: cx('ct-chev', open && 'open') }, h(Ic, { i: 'chev', s: 12 }))),
@@ -565,7 +565,7 @@ const Block = memo(function Block({ b, turnState }) {
       by && h('span', { className: 'ct-by' }, (Array.isArray(by) ? by : [by]).slice(0, 4).map((a, i) => h('span', { key: a.id, className: 'ct-byi', style: { '--d': i * 120 + 'ms' } }, h(Mark, { type: a.type, s: 14 }), i === 0 && h('span', null, (Array.isArray(by) && by.length > 1) ? `${a.id} +${by.length - 1}` : a.id)))),
       tools),
     bare && h('span', { className: 'ct-tools float' }, tools.props.children),
-    !fold && h('div', { className: cx('ct-bb', st === 'planning' && 'draft', st === 'reviewing' && 'scan') }, ghost ? h(Ghost, { type: b.type, id: b.id }) : h(Body, { b, st, act })));
+    !fold && h('div', { className: cx('ct-bb', st === 'planning' && 'draft', st === 'reviewing' && 'scan') }, ghost ? h(Ghost, { type: b.type, id: b.id }) : h(Body, { b, st, act, turn: turnState })));
 });
 
 /* ---------- turns ---------- */

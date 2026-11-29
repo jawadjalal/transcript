@@ -19,15 +19,19 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#E9E9E6
 #cur{position:absolute;left:0;top:0;width:36px;height:36px;pointer-events:none;z-index:9;opacity:0;transition:opacity .3s;will-change:transform}
 #cur svg{display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25));transition:transform .12s}
 #cur.press svg{transform:scale(.86)}
-#end{position:absolute;left:96px;bottom:88px;font:550 40px/48px Inter,sans-serif;letter-spacing:-.025em;color:#171717;opacity:0;transform:translateY(12px);transition:opacity .8s,transform .8s cubic-bezier(.3,.8,.2,1)}
-#end span{display:block;font-weight:400;color:#6F6F6D}
-#end.on{opacity:1;transform:none}
+#veil{position:absolute;inset:0;background:#E9E9E6;opacity:0;transition:opacity 1s cubic-bezier(.3,.8,.2,1);z-index:8}
+#veil.on{opacity:1}
+#end{position:absolute;left:160px;top:50%;display:flex;align-items:center;gap:48px;transform:translateY(calc(-50% + 16px));opacity:0;transition:opacity .9s .25s,transform .9s .25s cubic-bezier(.3,.8,.2,1);z-index:9;font:550 72px/80px Inter,sans-serif;letter-spacing:-.035em;color:#171717}
+#end span{display:block;font-weight:400;color:#6F6F6D;font-size:40px;line-height:56px;letter-spacing:-.02em}
+#end svg{flex:none}
+#end.on{opacity:1;transform:translateY(-50%)}
 </style>
 </head>
 <body>
 <div id="world"><div class="win"><div class="bar"><b>northwind</b><span>Add passkeys to sign-in</span></div><div id="tx"></div></div></div>
 <div id="cur"><svg width="36" height="36" viewBox="0 0 24 24"><path d="M5 3l14 8.2-6.3 1.5L9.6 19z" fill="#171717" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
-<div id="end">Captain transcript<span>Open source. React, nothing else.</span></div>
+<div id="veil"></div>
+<div id="end"><svg width="160" height="160" viewBox="0 0 16 16" shape-rendering="crispEdges"><path id="endmark" fill="#171717"/></svg><div>Captain transcript<span>Open source. React, nothing else.</span><span>github.com/jawadjalal/transcript</span></div></div>
 <script type="module">
 import { createElement as h, useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -127,19 +131,19 @@ window.__film = async () => {
   add({ id: T, role: 'captain', state: 'thinking', since: Date.now(), blocks: [{ id: 'think', type: 'thinking', state: 'thinking', text: '', since: Date.now() }] });
   await frame(); await frame();
   /* A. the Captain arrives, big, and thinks */
-  go($('.ct-th'), { ax: 0, ay: .5, fx: .2, fy: .55, s: 2.6, ms: 1600 });
+  go($('.ct-th'), { ax: 0, ay: .5, fx: .14, fy: .42, s: 2.9, ms: 1700 });
   await stream('think', THINK.slice(0, 260), 34);
   blk(T, 'think', { state: 'done', ms: 4000 });
   turn(T, { state: 'planning', since: Date.now() });
   put(T, { id: 'intro', type: 'text', text: '', streaming: true });
   await frame();
-  go(B('intro'), { ax: 0, ay: 0, fx: .12, fy: .3, s: 2.1, ms: 1500 });
+  go(B('intro'), { ax: 0, ay: 0, fx: .06, fy: .36, s: 2.45, ms: 1500 });
   await stream('intro', INTRO, 36);
   blk(T, 'intro', { streaming: false });
   /* B. the plan writes itself, you move a step, you approve */
   put(T, { id: 'plan', type: 'plan', state: 'planning', title: 'Add passkeys to sign-in', steps: PLAN, since: Date.now() });
   await frame(); await frame();
-  go(B('plan'), { ax: .5, ay: 0, fx: .5, fy: .12, s: 1.9, ms: 1400 });
+  go(B('plan'), { ax: .5, ay: 0, fx: .5, fy: .07, s: 2.3, ms: 1400 });
   await wait(1300);
   blk(T, 'plan', { state: 'waiting' }); turn(T, { state: 'waiting' });
   await wait(500);
@@ -158,7 +162,7 @@ window.__film = async () => {
   put(T, { id: 'swarm', type: 'swarm', state: 'delegating', title: 'Passkeys', lanes: lanesFrom(steps), since: Date.now() });
   await frame(); await frame();
   point({ x: 1840, y: 1160 }, 900);
-  go(B('swarm'), { ax: .5, ay: 0, fx: .5, fy: .16, s: 1.95, ms: 1300 });
+  go(B('swarm'), { ax: .5, ay: 0, fx: .5, fy: .1, s: 2.35, ms: 1300 });
   await wait(1100);
   blk(T, 'swarm', { state: 'working' }); turn(T, { state: 'working', since: Date.now() });
   for (let i = 0; i < 7; i++) { tick(a => a.state === 'queued' && rnd() < .5 && a.type !== 'review' ? { ...a, state: 'working' } : a.state === 'working' && rnd() < .12 ? { ...a, state: 'done' } : null); await wait(200); }
@@ -179,14 +183,14 @@ window.__film = async () => {
   put(T, { id: 'diff', type: 'diff', state: 'reviewing', files: DIFF, note: NOTE, by: { id: 'review-01', type: 'review' }, since: Date.now() });
   turn(T, { state: 'reviewing', since: Date.now() });
   await frame(); await frame();
-  await go(B('diff'), { ax: .5, ay: 0, fx: .5, fy: .1, s: 1.62, ms: 1300 });
-  go(B('diff'), { ax: .5, ay: 0, fx: .5, fy: .1, s: 1.7, dy: 260, ms: 3200 });
+  await go(B('diff'), { ax: .22, ay: 0, fx: .2, fy: .08, s: 2.1, ms: 1300 });
+  go(B('diff'), { ax: .6, ay: 0, fx: .5, fy: .08, s: 2.25, dy: 300, ms: 3200 });
   await wait(3000);
   blk(T, 'diff', { state: 'done', by: null });
   /* E. tests run */
   put(T, { id: 'tests', type: 'tests', state: 'working', cases: 'r'.repeat(143), passed: 0, skipped: 0 });
   await frame(); await frame();
-  go(B('tests'), { ax: .5, ay: 0, fx: .5, fy: .3, s: 2.2, ms: 1100 });
+  go(B('tests'), { ax: .5, ay: 0, fx: .5, fy: .26, s: 2.6, ms: 1100 });
   for (let i = 1; i <= 14; i++) { const n = Math.round(i / 14 * 143); blk(T, 'tests', { cases: TESTS.cases.slice(0, n) + 'r'.repeat(143 - n), passed: (TESTS.cases.slice(0, n).match(/p/g) || []).length }); await wait(110); }
   blk(T, 'tests', { ...TESTS, state: 'done' });
   await wait(300);
@@ -194,7 +198,7 @@ window.__film = async () => {
   put(T, { id: 'prev', type: 'preview', state: 'done', title: 'Sign-in, before and after', url: 'northwind.dev/sign-in', before: h(SignIn, { after: false }), after: h(SignIn, { after: true }), split: .92 });
   turn(T, { state: 'reviewing' });
   await frame(); await frame();
-  await go(B('prev'), { ax: .5, ay: .5, fx: .5, fy: .5, s: 1.42, dy: 22, ms: 1300 });
+  await go(B('prev'), { ax: .5, ay: .5, fx: .5, fy: .5, s: 1.72, dy: 22, ms: 1300 });
   const handle = B('prev').querySelector('.ct-split'), box = B('prev').querySelector('.ct-win-b').getBoundingClientRect(), hy = box.top + box.height * .62;
   const xs = [.92, .08, .5];
   await drag(handle, k => { const seg = k < .62 ? 0 : 1, kk = seg ? (k - .62) / .38 : k / .62, e = ease(kk); return { x: box.left + box.width * (xs[seg] + (xs[seg + 1] - xs[seg]) * e), y: hy + Math.sin(k * Math.PI) * 10 }; }, 3100);
@@ -204,7 +208,7 @@ window.__film = async () => {
   put(T, { id: 'conf', type: 'conflict', state: 'waiting', ...CONFLICT });
   turn(T, { state: 'waiting' });
   await frame(); await frame();
-  go(B('conf'), { ax: .5, ay: 0, fx: .5, fy: .14, s: 1.85, ms: 1300 });
+  go(B('conf'), { ax: .5, ay: 0, fx: .5, fy: .12, s: 2.3, ms: 1300 });
   await wait(1500);
   const pick = B('conf').querySelector('.ct-b-ink');
   await point(() => center(pick, .4, .55), 800);
@@ -219,14 +223,16 @@ window.__film = async () => {
   put(T, { id: 'cost', type: 'cost', state: 'done', ...COST });
   put(T, { id: 'outro', type: 'text', text: '', streaming: true });
   await frame(); await frame();
-  go(B('tl'), { ax: .5, ay: 0, fx: .5, fy: .12, s: 1.5, ms: 1500 });
+  go(B('tl'), { ax: .5, ay: 0, fx: .5, fy: .1, s: 1.95, ms: 1500 });
   await stream('outro', OUTRO, 40);
   blk(T, 'outro', { streaming: false });
   turn(T, { state: 'done', ms: 192000, agents: 14, cost: 3.84 });
-  await wait(600);
-  await go(B('outro'), { ax: 0, ay: 1, fx: .52, fy: .5, s: 1.25, dy: 40, ms: 1800 });
+  await go(B('outro'), { ax: 0, ay: .5, fx: .1, fy: .5, s: 2.4, ms: 1400 });
+  await wait(900);
+  document.getElementById('endmark').setAttribute('d', document.querySelector('.ct-cap .ct-mk path').getAttribute('d'));
+  document.getElementById('veil').classList.add('on');
   document.getElementById('end').classList.add('on');
-  await wait(2200);
+  await wait(2600);
   window.__done = true;
 };
 if (!/rec/.test(location.search)) addEventListener('load', () => setTimeout(() => window.__film(), 600));
