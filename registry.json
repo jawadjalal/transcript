@@ -8,6 +8,16 @@
       "type": "registry:block",
       "title": "Captain transcript",
       "description": "The chat transcript for agent apps: plans you edit and approve, swarms filling live, diffs, a terminal, a before and after preview, tests, a timeline, conflicts, choices, cost and diagrams, each with seven states. Virtualised to 10,000 messages, an ARIA feed with a live log, a Vercel AI SDK adapter, styled with --captain-* tokens.",
+      "docs": "Now installs the Captain UI version of the transcript (https://captain-ui.vercel.app/r/transcript.json). The previous version is captain-transcript-legacy.",
+      "registryDependencies": ["https://captain-ui.vercel.app/r/transcript.json"],
+      "files": []
+    },
+    {
+      "name": "captain-transcript-legacy",
+      "type": "registry:block",
+      "title": "Captain transcript",
+      "description": "The chat transcript for agent apps: plans you edit and approve, swarms filling live, diffs, a terminal, a before and after preview, tests, a timeline, conflicts, choices, cost and diagrams, each with seven states. Virtualised to 10,000 messages, an ARIA feed with a live log, a Vercel AI SDK adapter, styled with --captain-* tokens.",
+      "docs": "The previous Captain transcript, kept for anyone pinned to the old look. The current version is captain-transcript, which now installs from Captain UI.",
       "dependencies": [],
       "files": [
         { "path": "src/captain-transcript.ts", "type": "registry:component" },
