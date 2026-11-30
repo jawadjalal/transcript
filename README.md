@@ -1,5 +1,9 @@
 # Captain transcript
 
+## Now in Captain UI
+
+The transcript now lives in Captain UI, and this registry item installs that version. Install line is unchanged: `npx shadcn@latest add https://captain-transcript.vercel.app/r/captain-transcript.json`. The item is a pointer to https://captain-ui.vercel.app/r/transcript.json. The previous version is still available as `captain-transcript-legacy` at https://captain-transcript.vercel.app/r/captain-transcript-legacy.json, for anyone who wants the old look.
+
 A chat transcript for coding with a Captain: one agent you talk to, which plans the work and runs swarms of agents for you. The Captain's turns are drawn, not just written:
 
 - a plan you can drag, edit and approve
